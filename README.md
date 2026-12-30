@@ -25,7 +25,12 @@ Use the hosted workspace for everyday tracking. The optional Docker edition adds
 2. Save a posting with **Add job**, or search a [Greenhouse board](https://applypilot-two-iota.vercel.app/#discover) by its board name. Use **Save & tailor** to compare recognized skills, edit a separate job copy and export LaTeX or print to PDF.
 3. Move applications between stages and export follow-ups to your calendar. Use **Manage data** to download a JSON backup or restore it on another device.
 
-> **Storage** — The hosted app saves jobs and drafts in this browser profile. It has no login or automatic cloud sync. Other people using the same browser profile can access your data. Keep backups private. Clearing site data removes your workspace. The former demo’s sample records are excluded.
+### Choose where to save your work
+
+- [Create an account](https://applypilot-two-iota.vercel.app/#signup) with a username and a password of at least 12 characters. **Save the recovery code** in a password manager. [Password reset](https://applypilot-two-iota.vercel.app/#recover) requires that code and issues a replacement. There is no email reset.
+- [Sign in](https://applypilot-two-iota.vercel.app/#login) to access your saved workspace across devices. Allow the save indicator to reach **Saved** before leaving. The account limit is 2 MB. Refresh before editing on another device. If a save conflicts, export a backup before refreshing.
+- [Continue as a guest](https://applypilot-two-iota.vercel.app/#applications) to keep data in the current browser profile. Clearing site data removes guest work. Anyone using that profile can access it.
+- To move guest work into your account, use **Workspace settings → Import guest workspace**. This replaces your cloud workspace after confirmation. The browser copy stays on the device. Settings also include backup, restore, sign out and account deletion.
 
 ## Architecture
 
@@ -49,7 +54,7 @@ flowchart TB
     worker -. Email reminders .-> mail["SMTP"]
 ```
 
-**Hosted workspace** — Vercel serves the [React app](apps/web/src/public/main.tsx). It communicates directly with Greenhouse or GitHub when you request a board or public repository list. Matching and résumé exports run in your browser. The skill percentage measures recognized terms and does not predict hiring decisions.
+**Hosted workspace** — Vercel serves the [React app](apps/web/src/public/main.tsx). Signed-in users access a [server-side account API](api/account.mjs) backed by private Vercel Blob storage. The server can read account data. Guest changes stay in browser storage. It communicates directly with Greenhouse or GitHub when you request a board or public repository list. Matching and résumé exports run in your browser. The skill percentage measures recognized terms and does not predict hiring decisions.
 
 ## Quick start
 
@@ -99,7 +104,7 @@ npm --prefix apps/web run build
 node --test tests/extension.mjs tests/password.mjs
 ```
 
-The [CI workflow](.github/workflows/checks.yml) also exercises the API and database. For the hosted version, run `npm --prefix apps/web run build:workspace`. The [Vercel configuration](vercel.json) uses this build and serves `apps/web/dist` without workspace credentials.
+The [CI workflow](.github/workflows/checks.yml) also exercises the API and database. For the hosted version, run `npm --prefix apps/web run build:workspace`. For a Vercel deployment, connect a private Blob store to the project. The server function needs `BLOB_READ_WRITE_TOKEN` in the server environment. Never place it in client code or a Vite variable. Run `node --test tests/accounts.mjs` for account lifecycle tests with in-memory storage. The optional `tests/cloud-smoke.mjs` integration check requires `APPLYPILOT_STORE_TEST=1` and exercises a disposable account in the configured store.
 
 </details>
 

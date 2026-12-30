@@ -31,6 +31,9 @@ import {
 } from "./model";
 import { Studio } from "./studio";
 import "./style.css";
+import { Home } from "./home";
+import { Auth, hydrate, request, useSave, type Account } from "./account";
+import "./design.css";
 
 const empty = (): Job => ({
   id: crypto.randomUUID(),
@@ -300,10 +303,48 @@ function Discover({ save }: { save: (job: Job) => void }) {
     </>
   );
 }
-function App() {
+function App({ account, exit }: { account: Account | null; exit: () => void }) {
+  const sync = useSave(account);
+  const [err, fail] = useState("");
+  const [busy, wait] = useState(false);
+  const [guest, hasGuest] = useState(false);
+  useEffect(() => {
+    try {
+      hasGuest(!!localStorage.getItem(key));
+    } catch {}
+  }, []);
+  async function end(remove = false) {
+    if (!account) return;
+    if (
+      sync.status !== "Saved" &&
+      !confirm("Changes have not synced. Leave anyway?")
+    )
+      return;
+    const password = remove
+      ? prompt(
+          "Delete the account and all cloud data permanently? Enter your password to confirm.",
+        )
+      : undefined;
+    if (remove && !password) return;
+    wait(true);
+    try {
+      await request(remove ? "delete" : "logout", {
+        username: account.username,
+        password,
+        revision: sync.revision.current,
+      });
+      exit();
+    } catch (e) {
+      fail((e as Error).message);
+      wait(false);
+    }
+  }
   const [space, update] = useState<Space>(() => {
     try {
-      return parseSpace(localStorage.getItem(key) || JSON.stringify(fresh()));
+      return (
+        account?.space ??
+        parseSpace(localStorage.getItem(key) || JSON.stringify(fresh()))
+      );
     } catch {
       return fresh();
     }
@@ -318,7 +359,7 @@ function App() {
   const last = useRef<string | null>(null);
   useEffect(() => {
     try {
-      last.current = localStorage.getItem(key);
+      last.current = account ? null : localStorage.getItem(key);
       if (last.current) parseSpace(last.current);
     } catch {
       notify("Storage unavailable or damaged. Export a backup before leaving.");
@@ -333,6 +374,10 @@ function App() {
   }, []);
   function change(next: Space) {
     update(next);
+    if (account) {
+      sync.queue(next);
+      return;
+    }
     try {
       if (last.current !== localStorage.getItem(key)) throw Error();
       const data = JSON.stringify(next);
@@ -426,7 +471,7 @@ function App() {
     <>
       <header>
         <div className="frame">
-          <a className="brand" href="#applications">
+          <a className="brand" href="#home">
             <svg viewBox="0 0 36 34" aria-hidden="true">
               <path
                 fill="currentColor"
@@ -454,6 +499,15 @@ function App() {
               </a>
             ))}
           </nav>
+          {!account ? (
+            <a className="accountLink" href="#login">
+              Sign in
+            </a>
+          ) : (
+            <button className="accountLink" onClick={() => configure(true)}>
+              {account.username.slice(0, 12)}
+            </button>
+          )}
           <button
             className="settings"
             aria-label="Workspace settings"
@@ -468,6 +522,12 @@ function App() {
         </div>
       </header>
       <main className="frame">
+        {account && sync.status !== "Saved" && sync.status !== "Saving…" && (
+          <p role="alert">
+            {sync.status} <button onClick={sync.flush}>Retry</button> ·{" "}
+            <button onClick={() => configure(true)}>Backup</button>
+          </p>
+        )}
         {warning && (
           <p role="alert">
             {warning} <button onClick={() => configure(true)}>Backups</button>
@@ -651,7 +711,7 @@ function App() {
           </>
         )}
         <footer>
-          Browser storage only ·{" "}
+          {account ? sync.status : "Browser storage only"} ·{" "}
           <button onClick={() => configure(true)}>Manage data</button>
         </footer>
       </main>
@@ -697,11 +757,60 @@ function App() {
       {settings && (
         <Modal title="Workspace settings" close={() => configure(false)}>
           <div className="stack">
-            <p>
-              Your jobs and drafts stay in this browser profile. Anyone using it
-              can open them. Save a private backup before clearing browser data
-              or switching devices.
-            </p>
+            {account ? (
+              <>
+                <div className="spread">
+                  <b>
+                    @{account.username} · {sync.status}
+                  </b>
+                  <button
+                    className="outline"
+                    disabled={busy}
+                    onClick={() => end()}
+                  >
+                    Sign out
+                  </button>
+                </div>
+                {err && <p role="alert">{err}</p>}
+                {guest && (
+                  <button
+                    className="outline"
+                    onClick={() => {
+                      try {
+                        const data = parseSpace(localStorage.getItem(key)!);
+                        if (
+                          confirm(
+                            "Replace your account workspace with this browser’s guest workspace? The guest copy will remain on this device.",
+                          )
+                        )
+                          change(data);
+                      } catch {
+                        alert("Unable to read guest data.");
+                      }
+                    }}
+                  >
+                    Import guest workspace
+                  </button>
+                )}
+                <small>
+                  Cloud workspace limit · 2 MB. Keep backups private.
+                </small>
+              </>
+            ) : (
+              <>
+                <p>
+                  Your jobs and drafts stay in this browser profile. Sign up for
+                  a separate cloud workspace and import guest data from
+                  settings.
+                </p>
+                <div className="actions">
+                  <a className="primary" href="#signup">
+                    Sign up
+                  </a>
+                  <a href="#login">Sign in</a>
+                </div>
+              </>
+            )}
             <button
               className="outline"
               onClick={() =>
@@ -749,7 +858,7 @@ function App() {
               onClick={() => {
                 if (
                   confirm(
-                    "Permanently clear all jobs and résumés in this browser?",
+                    "Permanently clear all jobs and résumés in this workspace?",
                   )
                 ) {
                   change(fresh());
@@ -760,10 +869,75 @@ function App() {
             >
               Clear this workspace
             </button>
+            {account && (
+              <button
+                disabled={busy}
+                className="danger"
+                onClick={() => end(true)}
+              >
+                Delete account
+              </button>
+            )}
           </div>
         </Modal>
       )}
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+
+function Root() {
+  const [account, set] = useState<Account | null>(null);
+  const [pending, check] = useState(true);
+  const [offline, unavailable] = useState(false);
+  const [route, view] = useState(location.hash);
+  useEffect(() => {
+    const nav = () => {
+      view(location.hash);
+      window.scrollTo(0, 0);
+    };
+    const restore = (e: PageTransitionEvent) => {
+      if (e.persisted) location.reload();
+    };
+    window.addEventListener("hashchange", nav);
+    window.addEventListener("pageshow", restore);
+    request("session")
+      .then((data) => {
+        if (data) set(hydrate(data));
+      })
+      .catch(() => unavailable(true))
+      .finally(() => check(false));
+    return () => {
+      window.removeEventListener("hashchange", nav);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, []);
+  function enter(user: Account | null) {
+    set(user);
+    unavailable(false);
+    location.hash = user ? "applications" : "home";
+  }
+  const home = !route || route === "#home";
+  if (home && !account) return <Home signed={false} />;
+  if (pending) return <p className="loading">Opening workspace…</p>;
+  if (!account && ["#signup", "#login", "#recover"].includes(route))
+    return <Auth key={route} mode={route} enter={enter} />;
+  return (
+    <>
+      {offline && (
+        <div role="alert" className="offline">
+          Account unavailable. Using this browser’s guest workspace.{" "}
+          <button onClick={() => location.reload()}>Reconnect</button>
+        </div>
+      )}
+      {home && <Home signed />}
+      <div hidden={home}>
+        <App
+          key={account?.username ?? ""}
+          account={account}
+          exit={() => enter(null)}
+        />
+      </div>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<Root />);
