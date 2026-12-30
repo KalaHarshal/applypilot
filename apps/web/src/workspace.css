@@ -1,0 +1,308 @@
+.skip26 {
+  position: fixed;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-150%);
+  background: var(--surface);
+  padding: 12px;
+  border-radius: 8px;
+}
+.skip26:focus {
+  transform: none;
+}
+#workspace:focus {
+  outline: none;
+}
+.shell :is(a, button, textarea, summary, select, input):focus-visible {
+  outline: 3px solid #19866e;
+  outline-offset: 3px;
+}
+.shell aside button:focus-visible {
+  outline-color: #9be6c9;
+}
+
+.roleTools,
+.pager26 {
+  margin: 14px 0;
+  gap: 16px;
+}
+.roleTools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.roleTools select {
+  width: auto;
+  padding: 7px 10px;
+  max-width: 100%;
+  font-size: 14px;
+}
+.pager26 {
+  justify-content: center;
+  padding: 12px 0;
+}
+.pager26 button:disabled {
+  cursor: default;
+}
+#results26 {
+  scroll-margin-top: 96px;
+}
+.tune26,
+.ignored26 {
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-top: 18px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.tune26 select {
+  margin-top: 8px;
+  background: var(--surface);
+  width: 100%;
+}
+.tune26 p,
+.ignored26 p {
+  margin: 8px 0;
+}
+.weight26 {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(135px, 1.5fr) minmax(40px, 1fr) 44px;
+  gap: 10px;
+  font-size: 13px;
+  margin: 10px 0;
+}
+.weight26 meter {
+  width: 100%;
+  height: 14px;
+}
+.weight26 strong {
+  text-align: right;
+}
+.evidence {
+  overflow-wrap: anywhere;
+}
+.evidence .link {
+  min-height: 34px;
+}
+.ignored26 > div {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+@media (max-width: 950px) {
+  .shell > aside {
+    display: block;
+    padding: 0 12px;
+  }
+  .shell > aside .brand {
+    height: 48px;
+  }
+  .shell > aside nav[aria-label] {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding-bottom: 10px;
+  }
+  .shell > aside nav[aria-label] button {
+    padding: 7px 0;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 48px;
+    margin: 0;
+  }
+  .shell > aside nav button span {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: clamp(10px, 2.8vw, 12px);
+    line-height: 1.2;
+  }
+  .roleTools {
+    gap: 10px;
+  }
+  .roleTools label {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .shell .evidence summary b {
+    float: none;
+    display: block;
+  }
+  .shell .evidence summary {
+    min-height: 42px;
+  }
+  .shell .evidence .link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.plan27 {
+  margin: 16px 0;
+  padding: 16px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.plan27 summary {
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+.plan27 section {
+  border-top: 1px solid var(--line);
+  padding: 14px 0 0;
+  margin-top: 14px;
+}
+.plan27 select {
+  width: 72px;
+  margin-left: 16px;
+}
+.proposal27 {
+  border-left: 3px solid #6fa58e;
+  background: var(--surface);
+  padding: 10px 14px;
+  margin: 8px 0;
+}
+.proposal27 del {
+  color: var(--muted);
+}
+.proposal27 .approval {
+  color: var(--accent);
+  align-items: flex-start;
+}
+.shell > aside nav[aria-label] .morePages,
+.shell > aside nav[aria-label] .shortLabel,
+.shell > aside nav #morePages {
+  display: none;
+}
+@media (max-width: 950px) {
+  html {
+    scroll-padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  .shell {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .shell > aside nav[aria-label] {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 12;
+    margin: 0;
+    background: #123c39;
+    box-shadow: 0 -3px 16px #123c391c;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .shell > aside nav[aria-label] .morePages {
+    display: flex;
+  }
+  .shell > aside nav[aria-label] .shortLabel {
+    display: block;
+  }
+  .shell > aside nav[aria-label] > .secondaryLink,
+  .shell > aside nav[aria-label] > button .fullLabel {
+    display: none;
+  }
+  .shell > aside nav[aria-label] .morePages[data-active="true"] {
+    color: var(--accent);
+    background: var(--soft);
+  }
+  .shell > aside nav #morePages:popover-open {
+    display: grid;
+    position: fixed;
+    inset: auto 8px calc(72px + env(safe-area-inset-bottom)) auto;
+    width: min(290px, calc(100% - 16px));
+    max-height: calc(100dvh - 88px - env(safe-area-inset-bottom));
+    padding: 8px;
+    margin: 0;
+    border: 1px solid #41635f;
+    border-radius: 16px;
+    background: #123c39;
+    box-shadow: 0 6px 24px #123c3938;
+  }
+  .shell > aside nav[aria-label] #morePages button {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 0 14px;
+    gap: 12px;
+  }
+  .shell > aside nav[aria-label] #morePages button span {
+    font-size: 15px;
+    display: block;
+  }
+}
+.access {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: #123c39;
+  color: #e4f5b0;
+}
+.access .card {
+  max-width: 430px;
+  min-width: 0;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.access h1,
+.preferences h2 {
+  margin: 0;
+}
+.preferences,
+.prefGrid {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+.prefGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+.prefGrid .card {
+  min-width: 0;
+}
+.prefStep {
+  background: var(--soft);
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  text-align: left;
+  color: var(--accent);
+}
+.prefStep:hover {
+  background: var(--soft);
+}
+.prefStep svg {
+  flex-shrink: 0;
+  width: 18px;
+}
+.prefStep svg[aria-label="Complete"] {
+  color: var(--accent);
+}
+.shell header .gear {
+  padding: 8px;
+  display: flex;
+  background: transparent;
+  color: var(--accent);
+  min-width: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 380px) {
+  .shell header:has(.gear) small {
+    display: none;
+  }
+}

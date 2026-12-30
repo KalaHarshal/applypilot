@@ -1,0 +1,196 @@
+.todayGrid {
+  display: grid;
+  grid-template-columns: minmax(270px, 0.82fr) minmax(0, 1.4fr);
+  gap: 18px;
+  margin: 20px 0;
+}
+.todayGrid article {
+  padding: 24px;
+  border-radius: 18px;
+  min-width: 0;
+}
+.daily {
+  color: #f5fff9;
+  background: radial-gradient(ellipse at top right, #286b5b, #124b43 57%);
+  font-variant-numeric: tabular-nums;
+}
+.daily form,
+.daily form label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.daily input {
+  width: 70px;
+  color: var(--accent);
+  padding: 5px;
+}
+.daily form button,
+.daily .row button {
+  color: #d8f4ac;
+  font-size: 13px;
+}
+.daily p {
+  color: white;
+}
+.goalNumber {
+  display: flex;
+  gap: 7px;
+  font:
+    750 46px "Manrope Variable",
+    sans-serif;
+  align-items: baseline;
+  letter-spacing: -2px;
+  margin: 12px 0 22px;
+}
+.goalNumber span {
+  font-size: 23px;
+  color: #a8cac2;
+  letter-spacing: 0;
+}
+.todayGrid small {
+  background: transparent;
+  padding: 0;
+}
+.todayGrid .goalNumber small {
+  color: #def7b6;
+  font:
+    600 13px "DM Sans Variable",
+    sans-serif;
+  letter-spacing: 0;
+  margin-left: auto;
+  background: #fff1;
+  border-radius: 9px;
+  padding: 5px 10px;
+}
+.week {
+  display: flex;
+  gap: 6%;
+  text-align: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.week > div {
+  flex: 1;
+  min-width: 0;
+}
+.week > div > div {
+  height: 66px;
+  display: flex;
+  align-items: end;
+  margin: 6px auto;
+  background: #ffffff12;
+  border-radius: 6px;
+  max-width: 32px;
+}
+.week i {
+  display: block;
+  width: 100%;
+  background: #83cabb;
+  border-radius: 6px;
+  min-height: 2px;
+}
+.week > div:last-child i {
+  background: #ddf59e;
+}
+.week small {
+  color: #d9ede6;
+}
+.weekLink {
+  border-top: 1px solid #ffffff26;
+  width: 100%;
+  padding-top: 14px;
+  margin-top: 17px;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.picks {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.picks h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.picks .row {
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.pick {
+  display: grid;
+  grid-template-columns: 37px 1fr auto;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  text-align: left;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.pick + .pick {
+  border-top: 1px solid var(--line);
+}
+.pick strong,
+.pick span span,
+.pick small {
+  display: block;
+}
+.pick span span,
+.pickNote {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+}
+.pick small,
+.pick > b {
+  color: var(--accent);
+  font-size: 12px;
+}
+.pick > b {
+  background: var(--soft);
+  padding: 5px 8px;
+  border-radius: 7px;
+}
+.pick:hover strong {
+  text-decoration: underline;
+}
+.pick .monogram {
+  background: var(--warm);
+  text-align: center;
+  border-radius: 11px;
+  padding: 10px 0;
+  color: var(--warning);
+}
+.pick:nth-child(3) .monogram {
+  background: var(--cool);
+  color: var(--muted);
+}
+.pick:nth-child(4) .monogram {
+  background: var(--soft);
+  color: var(--accent);
+}
+.todayGrid .pickNote {
+  margin-top: auto;
+  padding-top: 9px;
+}
+@media (max-width: 990px) {
+  .todayGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .week {
+    gap: 3%;
+  }
+  .todayGrid article {
+    padding: 17px;
+  }
+  .pick {
+    gap: 7px;
+    grid-template-columns: 30px 1fr auto;
+  }
+  .pick > b {
+    padding: 4px;
+  }
+}

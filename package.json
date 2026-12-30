@@ -1,0 +1,14 @@
+{
+ "name":"applypilot-local",
+ "private":true,
+ "scripts":{
+ "secure-db":"node tools/manage.mjs secure-db",
+ "upgrade":"npm run backup && npm run setup",
+ "setup":"node tools/manage.mjs setup",
+ "start":"node tools/manage.mjs start",
+ "full":"node tools/manage.mjs full",
+ "stop":"node tools/manage.mjs stop",
+ "doctor":"node tools/manage.mjs doctor",
+ "backup":"node tools/manage.mjs backup"
+ }
+}

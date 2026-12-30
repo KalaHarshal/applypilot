@@ -1,0 +1,37 @@
+"""Exercise the JS function as serialized by Chrome against local page fixtures."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+script = (Path(__file__).resolve().parents[1] / "apps/extension/extract.js").read_text()
+reader = "(" + script.split("export ", 1)[1] + ")"
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN") or None)
+    page = browser.new_page()
+    page.route("**/*", lambda r: r.fulfill(content_type="text/html", body="<main></main>"))
+    page.goto("https://www.linkedin.com/jobs/search/?currentJobId=123")
+    page.set_content("""<main><h1>Unrelated search results</h1>
+        <h2 class="job-details-jobs-unified-top-card__job-title">Platform engineer</h2>
+        <div class="job-details-jobs-unified-top-card__company-name">Studio</div>
+        <div class="job-description" hidden>Previous role</div>
+        <script type="application/ld+json">{</script>
+        <script>setTimeout(()=>document.querySelector('main').insertAdjacentHTML(
+        'beforeend','<div id="job-details">Python and SQL</div>'),100)</script></main>""")
+    result = page.evaluate(reader)
+    assert result["description"] == "Python and SQL"
+    assert result["company"] == "Studio" and result["title"] == "Platform engineer"
+    assert result["url"] == "https://www.linkedin.com/jobs/view/123/"
+    page.evaluate("getSelection().selectAllChildren(document.querySelector('h1'))")
+    assert page.evaluate(reader)["description"] == "Unrelated search results"
+    page.set_content("""<script type="application/ld+json">
+        {"@graph":[{"@type":["JobPosting"],"title":"Intern",
+        "hiringOrganization":[{"name":"Workshop"}],"description":"<p>React &amp; CSS</p>",
+        "jobLocation":[{"address":{"addressLocality":"Pune"}}]}]}</script>""")
+    result = page.evaluate(reader)
+    assert result["location"] == "Pune" and result["company"] == "Workshop"
+    assert result["description"] == "React & CSS"
+    page.set_content('<main><form><input value="private">Apply here</form></main>')
+    assert not page.evaluate(reader)["description"]
+    browser.close()
+    print("Delayed rendering, selector order, selected text, URL, JSON-LD and form fallback passed")

@@ -1,0 +1,566 @@
+/* ApplyPilot flight deck. Main surfaces share tokens with the lazy-loaded editors. */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #f7f6f2;
+  --ink: #192945;
+  --muted: #58657a;
+  --surface: #fff;
+  --soft: #eef1f6;
+  --line: #dce1e8;
+  --warm: #fff0db;
+  --cool: #e8ebfe;
+  --warning: #9d3e18;
+  --green: #274fc2;
+  --accent: var(--green);
+  --sky: #f6ebd9;
+  --air: #b1d1e1;
+  --horizon: #ffd895;
+  --route: #20365e;
+  --hero: #152844;
+  --display: "Fraunces Variable", Georgia, serif;
+  background: var(--ground);
+  color: var(--ink);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #101827;
+  --ink: #f5f3eb;
+  --muted: #b1c0d4;
+  --surface: #1b273d;
+  --soft: #253650;
+  --line: #374960;
+  --warm: #493627;
+  --cool: #293865;
+  --warning: #ffb593;
+  --green: #a8c5ff;
+  --accent: var(--green);
+  --sky: #20304e;
+  --air: #283867;
+  --horizon: #ca8977;
+  --route: #fff;
+  --hero: #fff8ed;
+}
+.shell {
+  background: var(--ground);
+  color: var(--ink);
+}
+.shell .body {
+  padding-top: 24px;
+  max-width: 1330px;
+}
+.shell > aside,
+.shell > aside nav[aria-label],
+.shell > aside nav #morePages:popover-open {
+  background: #14233e;
+  color: #fff;
+}
+.shell .brand {
+  gap: 11px;
+  padding-left: 6px;
+  letter-spacing: -1.2px;
+}
+.shell .brand b {
+  background: none;
+  transform: none;
+  padding: 0;
+  color: #fff;
+}
+.shell .brand b svg {
+  width: 34px;
+  height: 34px;
+}
+.shell nav button {
+  border-radius: 9px;
+  color: #cad5e6;
+}
+.shell nav button:hover {
+  background: #243755;
+  color: #fff;
+}
+.shell nav button[aria-current],
+.shell > aside nav[aria-label] .morePages[data-active="true"] {
+  color: white;
+  background: #3259c4;
+}
+.shell nav button[aria-current] svg {
+  stroke-width: 2.3;
+}
+.shell .account {
+  margin: 14px 6px 0;
+  border-color: #354765;
+  color: #b7c6dd;
+  padding-top: 16px;
+}
+.shell .pluginLink {
+  margin: auto 0 0;
+  padding: 12px;
+  background: #233657;
+  color: #ecf2ff;
+  border: 1px solid #3a5075;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.pluginLink svg:first-child {
+  color: #ff9561;
+}
+.pluginLink svg:last-child {
+  margin-left: auto;
+}
+.shell .pluginLink:hover {
+  background: #354c74;
+}
+.shell header {
+  background: var(--ground);
+  height: 64px;
+  border-bottom: 1px solid var(--line);
+}
+.shell header small {
+  background: var(--soft);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 550;
+}
+.shell .avatar {
+  background: #ffcea1;
+  color: #532d1b;
+  border-radius: 50%;
+}
+.shell header .gear {
+  color: var(--ink);
+  border-radius: 50%;
+}
+.shell header .gear:hover,
+.shell button.connect:hover {
+  color: var(--accent);
+  background: var(--soft);
+}
+.shell .body h1:not(.intro h1),
+.shell .intro h1,
+.access h1 {
+  font-family: var(--display);
+  font-weight: 540;
+  color: var(--ink);
+  letter-spacing: -0.045em;
+}
+.shell .body h1:not(.intro h1) {
+  font-size: clamp(31px, 3.35vw, 44px);
+}
+.shell h2 {
+  font-weight: 760;
+  letter-spacing: -0.035em;
+}
+.shell .banner {
+  background: var(--sky);
+  border-radius: 17px;
+  box-shadow: inset 0 0 0 1px #2733510c;
+}
+.shell .scene {
+  width: 65%;
+  height: 100%;
+  right: 0;
+  mask-image: none;
+}
+.shell .banner .intro {
+  width: 59%;
+  padding: 34px 4%;
+  background: none;
+  color: var(--hero);
+}
+.shell .intro h1 {
+  color: inherit;
+  font-size: clamp(32px, 3.4vw, 56px);
+  line-height: 1.1;
+  margin: 17px 0 0;
+}
+.shell .intro em {
+  font-weight: 470;
+}
+.shell .intro .eyebrow {
+  color: inherit;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.shell .intro .eyebrow svg {
+  width: 15px;
+  height: 15px;
+}
+.shell .intro p {
+  font-size: 15px;
+  color: inherit;
+  margin: 10px 0 21px;
+}
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.shell .intro .editLink {
+  color: inherit;
+  gap: 4px;
+}
+.shell .editLink:hover {
+  text-decoration: underline;
+}
+.shell .primary,
+.access .primary,
+.shell .tabs button[aria-pressed="true"] {
+  background: #2952bf;
+  color: white;
+  border-radius: 9px;
+}
+.shell .primary:hover,
+.access .primary:hover {
+  background: #193e9c;
+}
+.shell :is(a, button, input, textarea, select, summary):focus-visible,
+.access :focus-visible {
+  outline: 3px solid #f58346;
+  outline-offset: 3px;
+}
+.shell :is(.card, .connect, .vacancy, .tile, .picks),
+.access .card {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.shell .card,
+.shell .vacancy,
+.shell .tile,
+.shell .picks,
+.shell .daily {
+  border-radius: 14px;
+  box-shadow: 0 2px 3px #14233e04;
+}
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 18px 0;
+  overflow: hidden;
+}
+.pipeline a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 15px;
+  row-gap: 2px;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 17px 9%;
+  font-variant-numeric: tabular-nums;
+}
+.pipeline a + a {
+  border-left: 1px solid var(--line);
+}
+.pipeline a:hover {
+  background: var(--soft);
+}
+.shell .pipeline a:focus-visible {
+  outline-offset: -4px;
+}
+.pipeline a svg:first-child {
+  grid-row: 1/3;
+  box-sizing: content-box;
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--cool);
+  color: var(--accent);
+}
+.pipeline a:nth-child(2) svg:first-child {
+  color: #106250;
+  background: #d7f1e8;
+}
+.pipeline a:nth-child(3) svg:first-child {
+  color: #8b4616;
+  background: #ffe4ca;
+}
+.pipeline a:nth-child(4) svg:first-child {
+  color: #6641a3;
+  background: #f0e4ff;
+}
+.pipeline span {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.pipeline b {
+  font:
+    650 27px/1 "Manrope Variable",
+    sans-serif;
+  grid-column: 2;
+}
+.pipeline a svg:last-child {
+  grid-area: 1/3/3/4;
+  width: 16px;
+  color: var(--muted);
+}
+.shell .daily {
+  background: #182d50;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.shell .daily :is(.weekLink, .row button, small, .goalNumber span, button) {
+  color: #dee8ff;
+}
+.shell .daily .goalNumber small {
+  color: #ffcf9f;
+  background: #ffffff12;
+}
+.shell .week i {
+  background: #82aaf9;
+}
+.shell .week > div:last-child i {
+  background: #ff9459;
+}
+.shell .daily input {
+  color: var(--ink);
+}
+.shell .todayGrid {
+  margin: 18px 0;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.5fr);
+}
+.shell .picks .monogram {
+  background: var(--warm);
+  color: var(--warning);
+  font: 600 18px var(--display);
+}
+.shell .picks .pick:nth-child(odd) .monogram {
+  background: var(--cool);
+  color: var(--accent);
+}
+.shell .pick > b {
+  background: var(--soft);
+  color: var(--accent);
+}
+.shell .pick:hover,
+.shell .vacancy:hover,
+.shell .tile:hover {
+  color: var(--accent);
+}
+.shell .pick small {
+  font-weight: 520;
+  color: var(--muted);
+  line-height: 1.35;
+  margin-top: 3px;
+}
+.shell .vacancy,
+.shell .tile {
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.shell :is(.vacancy, .tile):hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 6px 15px #14233e12;
+}
+.shell .rail .lane {
+  border-radius: 12px;
+  background: var(--soft);
+  border-top: 3px solid #8094bd;
+}
+.shell .rail .lane:nth-child(2) {
+  border-color: #5884f4;
+}
+.shell .rail .lane:nth-child(3) {
+  border-color: #ed8841;
+}
+.shell .rail .lane:nth-child(4) {
+  border-color: #209879;
+}
+.shell .lane.over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -3px;
+}
+.shell :is(input:not([type="checkbox"], [type="radio"]), textarea, select),
+.access input {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.shell input::placeholder,
+.shell textarea::placeholder {
+  color: var(--muted);
+}
+.shell dialog {
+  background: var(--ground);
+  color: var(--ink);
+}
+.shell dialog::backdrop {
+  background: #0e1c38a3;
+  backdrop-filter: blur(3px);
+}
+.shell .resume .sheet {
+  background: white;
+  color: #182132;
+  color-scheme: light;
+  --ink: #182132;
+  --accent: #245197;
+  --warm: #fff3cf;
+  --muted: #344257;
+}
+.shell .ring b {
+  background: var(--surface);
+}
+.shell .access,
+.access {
+  background: #14233e;
+  color: #fff;
+}
+.access .card {
+  width: min(100%, 430px);
+}
+.shell .prefStep:hover {
+  background: var(--cool);
+}
+.shell .prefStep svg[aria-label="Complete"] {
+  color: var(--accent);
+}
+.shell .planTabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+@media (min-width: 951px) {
+  .shell > aside nav {
+    margin-top: 8px;
+  }
+  .shell > aside nav:before,
+  .shell > aside nav > button:nth-child(6):before {
+    color: #94a8c9;
+    letter-spacing: 0.16em;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .shell > aside nav:before {
+    content: "WORKSPACE";
+    padding: 8px 14px;
+  }
+  .shell > aside nav > button:nth-child(6) {
+    position: relative;
+    margin-top: 48px;
+  }
+  .shell > aside nav > button:nth-child(6):before {
+    content: "ACCOUNT";
+    position: absolute;
+    top: -29px;
+    left: 14px;
+    pointer-events: none;
+  }
+  .shell > aside nav button[aria-current]::after {
+    content: "";
+    margin-left: auto;
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+  }
+}
+@media (max-width: 950px) {
+  .shell .pluginLink {
+    display: none;
+  }
+  .shell header {
+    height: 54px;
+  }
+  .shell .body {
+    padding-top: 16px;
+  }
+  .shell .todayGrid {
+    grid-template-columns: 1fr;
+  }
+  .shell .banner .intro {
+    padding: 27px 4%;
+  }
+  .shell .pipeline a {
+    column-gap: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .pipeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 13px 0;
+  }
+  .pipeline a {
+    padding: 13px 8%;
+  }
+  .pipeline a:nth-child(3) {
+    border-left: 0;
+  }
+  .pipeline a:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .pipeline a svg:first-child {
+    padding: 8px;
+  }
+  .pipeline b {
+    font-size: 21px;
+  }
+  .shell .pipeline a svg:last-child {
+    display: none;
+  }
+  .shell .banner .intro {
+    width: 100%;
+    padding: 23px 20px 32%;
+    background: linear-gradient(180deg, var(--sky) 43%, transparent 76%);
+  }
+  .shell .banner .scene {
+    width: 100%;
+    height: auto;
+    mask-image: linear-gradient(transparent, #000 22%);
+  }
+  .shell .intro h1 {
+    font-size: clamp(31px, 6vw, 42px);
+    margin-top: 12px;
+  }
+  .shell .intro p {
+    margin: 7px 0 14px;
+    font-size: 14px;
+  }
+  .heroActions {
+    gap: 10px;
+  }
+  .shell .todayGrid {
+    margin: 13px 0;
+    gap: 13px;
+  }
+  .shell header .row {
+    gap: 5px;
+  }
+  .shell header .crumb {
+    font-size: 13px;
+  }
+  .shell .intro .eyebrow {
+    font-size: 10px;
+  }
+  .shell .body h1:not(.intro h1) {
+    font-size: 31px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plane {
+    animation: soar 7s ease-in-out infinite;
+  }
+  .trail {
+    animation: wind 50s linear infinite;
+  }
+  @keyframes soar {
+    50% {
+      transform: translate(3px, -6px);
+    }
+  }
+  @keyframes wind {
+    to {
+      stroke-dashoffset: -144;
+    }
+  }
+}

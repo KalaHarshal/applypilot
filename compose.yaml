@@ -1,0 +1,64 @@
+name: applypilot
+x-app: &app
+  build: .
+  environment:
+    DATABASE_URL: postgresql+psycopg://pilot:${POSTGRES_PASSWORD:-localdemo}@db:5432/${PILOT_DATABASE:-pilot}
+    PILOT_ACCESS_KEY: ${PILOT_ACCESS_KEY:-}
+    WORKSPACE: ${WORKSPACE:-demo}
+    OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+    OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-}
+    OLLAMA_DOCKER: "1"
+    PILOT_SMTP_HOST: ${PILOT_SMTP_HOST:-}
+    PILOT_SMTP_PORT: "${PILOT_SMTP_PORT:-465}"
+    PILOT_INBOX: ${PILOT_INBOX:-}
+    PILOT_SMTP_PASSWORD: ${PILOT_SMTP_PASSWORD:-}
+services:
+  db:
+    restart: unless-stopped
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: pilot
+      POSTGRES_DB: pilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdemo}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pilot -d pilot"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+  setup:
+    <<: *app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "-m", "app.setup"]
+  app:
+    restart: unless-stopped
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    <<: *app
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/v1/health',timeout=4)"]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+  worker:
+    restart: unless-stopped
+    <<: *app
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    command: ["python", "-m", "app.worker"]
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.worker", "--health"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+volumes:
+  data:
+    name: applypilot-${WORKSPACE:-demo}-postgres

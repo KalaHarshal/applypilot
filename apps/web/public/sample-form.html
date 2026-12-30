@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autofill practice · ApplyPilot</title>
+<style>
+body{margin:0;background:#eff5f1;font:16px/1.5 system-ui;color:#193837}main{max-width:670px;margin:4vh auto;padding:32px;background:white;border-radius:20px}h1{line-height:1.2}b{color:#11654f}fieldset{margin:24px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;padding:0;border:0}input{box-sizing:border-box;width:100%;font:inherit;border:1px solid #bed3cd;border-radius:8px;padding:9px;margin-top:5px}label{font-weight:600;font-size:14px}aside{background:#fff4dc;padding:15px;border-radius:10px}input[type=checkbox]{width:auto}a{color:#165949}
+</style></head>
+<body><main><b>ApplyPilot / Practice form</b><h1>Software Developer Intern</h1>
+<p>Open the paired extension and select Autofill → Preview fields. Use a demo profile. This page has no submit action.</p>
+<fieldset><label>First name<input name="first_name" autocomplete="given-name"></label><label>Last name<input name="last_name" autocomplete="family-name"></label>
+<label>Full name<input id="name"></label><label>Email<input name="email" type="email" value="existing@example.org"></label><label>Phone<input name="phone" type="tel"></label><label>City<input name="city"></label><label>LinkedIn URL<input type="url" name="linkedin"></label><label>GitHub URL<input type="url" name="github"></label><label>Portfolio<input name="portfolio" type="url"></label></fieldset>
+<aside>Existing email stays unchecked. Edit one filled field, then use Undo. Your edit should remain.</aside>
+<h2>Manual fields</h2><label>Expected salary<input name="salary"></label><label>Signature<input name="signature"></label><label>Resume<input type="file"></label><input type="hidden" name="phone"><label><input type="checkbox"> I confirm my details</label><p><a href="/#applications">Back to Applications</a></p></main></body></html>

@@ -1,0 +1,348 @@
+:root {
+  --green: #0e675c;
+  --line: #dce5e0;
+  --muted: #526a67;
+  background: var(--soft);
+}
+.shell aside {
+  background: #123c39;
+  color: #fafbf6;
+  border: 0;
+}
+.shell .brand b {
+  background: var(--soft);
+  color: var(--accent);
+  transform: rotate(-7deg);
+}
+.shell nav button {
+  color: #d1e5dc;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.shell nav button:hover {
+  background: #224d49;
+}
+.shell nav button[aria-current] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.shell .account {
+  border-color: #40635f;
+  color: #d3e8dd;
+}
+.shell aside button:focus-visible {
+  outline-color: #f9df82;
+}
+@media (min-width: 951px) {
+  .shell aside {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: auto;
+  }
+  .shell nav button:nth-child(6) {
+    margin-top: 32px;
+  }
+  .shell nav button {
+    font-weight: 550;
+  }
+  .shell .brand {
+    font-size: 24px;
+  }
+}
+.shell header {
+  height: 68px;
+  background: #ffffffc9;
+}
+.shell header small {
+  background: var(--warm);
+  color: var(--warning);
+}
+.body h1:not(.intro h1) {
+  font-size: clamp(27px, 3vw, 36px);
+  margin: 0;
+}
+.card,
+.vacancy,
+.banner {
+  box-shadow: 0 3px 9px #143d3405;
+  border-radius: 16px;
+}
+.primary,
+.connect {
+  transition:
+    background-color 0.18s,
+    box-shadow 0.18s;
+}
+.primary:hover {
+  box-shadow: 0 3px 9px #0e675c24;
+}
+.guide7 {
+  margin-top: 20px;
+}
+.guide7 h2 {
+  margin-top: 6px;
+}
+.route7 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 22px;
+}
+.route7 button {
+  align-items: flex-start;
+  text-align: left;
+  font-size: 14px;
+  color: var(--accent);
+  flex-direction: column;
+  position: relative;
+  line-height: 1.4;
+}
+.route7 button:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 46px;
+  right: 0;
+  top: 17px;
+  border-top: 1px dashed #95aaa3;
+}
+.route7 button span {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--green);
+  font-size: 12px;
+}
+.route7 button:hover span {
+  background: var(--soft);
+}
+.tour7,
+.practiceTop {
+  background: #123c39;
+  color: white;
+  padding: 22px;
+  border-radius: 16px;
+}
+.tour7 {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.tour7 p {
+  color: #d3e4df;
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.tour7 button,
+.practiceTop .row {
+  color: #e4f5b0;
+}
+.insights7 {
+  margin-top: 14px;
+}
+.insights7 .card {
+  margin-top: 15px;
+}
+.insights7 button[aria-expanded="true"],
+.practice7 button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: #83b3a4;
+  color: var(--accent);
+}
+.insights7 input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+}
+.insights7 input {
+  accent-color: var(--green);
+}
+.clear7 {
+  padding: 7px 12px;
+  text-align: left;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  border-radius: 8px;
+  color: var(--accent);
+}
+.filter7 {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.filter7 p {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.filter7 input[type="range"] {
+  padding: 0;
+}
+.bar7 {
+  display: grid;
+  grid-template-columns: minmax(105px, 1.2fr) 5fr 42px 82px;
+  gap: 14px;
+  text-align: left;
+  width: 100%;
+  padding: 9px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.bar7 b {
+  overflow-wrap: anywhere;
+}
+.bar7:hover,
+.bar7[aria-pressed="true"] {
+  background: var(--soft);
+}
+.bar7 span,
+.bar7 i {
+  display: block;
+  height: 11px;
+  border-radius: 20px;
+  background: var(--soft);
+}
+.bar7 i {
+  background: #298073;
+  transition: width 0.3s;
+}
+.bar7:has(em[data-gap="true"]) i {
+  background: #cf8547;
+}
+.bar7 em {
+  font-style: normal;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+.more7 {
+  display: flex;
+  margin: 20px auto;
+}
+.practice7 {
+  max-width: 860px;
+  margin: auto;
+}
+.practice7 .card {
+  display: grid;
+  gap: 22px;
+  margin-top: 14px;
+}
+.practice7 .card p {
+  margin: 0;
+}
+.practice7 h2 {
+  line-height: 1.4;
+}
+.practice7 section {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.practice7 textarea {
+  font: inherit;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+  resize: vertical;
+  line-height: 1.6;
+  width: 100%;
+}
+.practiceTop h2 {
+  margin-top: 9px;
+}
+.practiceTop strong {
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+}
+.practice7 .primary {
+  justify-self: start;
+}
+@media (max-width: 800px) {
+  .route7 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .route7 button {
+    flex-direction: row;
+    align-items: center;
+  }
+  .route7 button span {
+    flex-shrink: 0;
+  }
+  .route7 button::after {
+    display: none;
+  }
+  .filter7 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tour7 {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .planner .planTabs {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .planner .planTabs button {
+    padding: 9px 1px;
+  }
+}
+@media (max-width: 570px) {
+  .shell aside .brand {
+    font-size: 18px;
+    display: flex;
+  }
+  .shell aside nav {
+    padding-bottom: 6px;
+  }
+  .shell aside nav button {
+    padding: 10px 7px;
+  }
+  .route7,
+  .filter7 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .route7 {
+    gap: 10px;
+  }
+  .bar7 {
+    grid-template-columns: minmax(70px, 1fr) 1fr 24px 51px;
+    font-size: 12px;
+    gap: 6px;
+    padding: 9px 0;
+  }
+  .bar7 em {
+    font-size: 11px;
+  }
+  .insights7 .card {
+    padding: 15px;
+  }
+  .shell header {
+    height: 54px;
+  }
+  .practice7 .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .planner .planTabs button {
+    font-size: 12px;
+  }
+  .discovery .filters label {
+    grid-column: 1/-1;
+  }
+  .discovery .filters select:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

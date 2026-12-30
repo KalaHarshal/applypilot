@@ -1,0 +1,95 @@
+.projects h3 {
+  margin: 28px 0 10px;
+}
+.project,
+.studio {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 15px 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.studio {
+  padding: 0;
+  gap: 0;
+  margin-bottom: 22px;
+}
+.studioToggle {
+  width: 100%;
+  padding: 16px;
+  color: var(--accent);
+}
+.studioToggle span {
+  margin-left: auto;
+  font-size: 19px;
+}
+.studioBody {
+  padding: 0 16px 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.studioBody blockquote {
+  margin: 0;
+  padding: 4px 12px;
+  border-left: 3px solid #6aa99d;
+  line-height: 1.5;
+}
+.studioBody p,
+.studioBody h3 {
+  margin: 0 !important;
+}
+.studioBody p,
+.draftText span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.studioBody [role="alert"] {
+  color: var(--warning);
+}
+.project textarea,
+.studioBody textarea {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px;
+  resize: vertical;
+  font:
+    400 14px/1.5 "DM Sans Variable",
+    sans-serif;
+  color: inherit;
+  width: 100%;
+}
+.draftText > div {
+  margin-top: 5px;
+}
+.studioBody input[type="file"] {
+  font-size: 13px;
+}
+.approval {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+  margin: 10px 0 18px;
+}
+.approval input {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+}
+.archive {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.archive a {
+  color: var(--green);
+}
+.archive h4 {
+  margin: 0;
+}

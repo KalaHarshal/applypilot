@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ApplyPilot</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M3 10 21 3l-7 18-3-8zM11 13 21 3" />
+        </svg>
+        ApplyPilot</strong
+      ><a
+        id="board"
+        target="_blank"
+        rel="noopener"
+        href="http://127.0.0.1:3000/#applications"
+        >Open board</a
+      >
+    </header>
+    <button hidden type="button" id="dock">Keep open in side panel ↗</button>
+    <div class="connection">
+      <span id="connection">Checking workspace…</span
+      ><button type="button" id="retry">Retry</button>
+    </div>
+    <p id="message" role="status"></p>
+    <form id="pair" hidden>
+      <label
+        >Pairing code<input
+          name="code"
+          required
+          maxlength="12"
+          autocomplete="off"
+      /></label>
+      <p>
+        In Applications → Chrome extension, select matching and the form
+        permissions you need, then generate a code.
+      </p>
+      <button>Connect workspace</button>
+    </form>
+    <nav hidden>
+      <button id="job">Job match</button><button id="assist">Autofill</button>
+    </nav>
+    <section id="fill" hidden>
+      <p>
+        Review the site and select the fields to share. You submit the form
+        yourself.
+      </p>
+      <section class="context">
+        <strong id="roleContext">Current application</strong>
+        <p id="steps">Preview each step after navigating manually.</p>
+        <p>
+          Job answers stay in this panel until reset or closed. Use a new
+          session for each application.
+        </p>
+        <button id="restart">Reset form session</button>
+      </section>
+      <button id="scan">Preview fields</button>
+      <p id="site"></p>
+      <p id="embed" hidden></p>
+      \n
+      <p id="manual" role="status"></p>
+      <details id="report" hidden open>
+        <summary>Required fields to review</summary>
+        <ul id="reportRows"></ul>
+        <small
+          >Counts cover visible controls on this step. Review the full form
+          before submitting.</small
+        >
+      </details>
+      <section class="context" hidden id="upload">
+        <strong>Résumé attachment</strong>
+        <p id="destination"></p>
+        <label
+          >Reviewed PDF · up to 5 MB<input
+            type="file"
+            id="resumeFile"
+            accept=".pdf,application/pdf"
+        /></label>
+        <p>
+          Attach separately after filling. The employer can read the file
+          immediately. Undo covers text fields only.
+        </p>
+        <button id="attach">Review and attach PDF</button>
+      </section>
+      <div id="choices"></div>
+      <button id="apply" hidden>Fill selected</button
+      ><button id="undo">Undo on this page</button>
+    </section>
+    <form id="capture" hidden>
+      <section class="context">
+        <div class="actions">
+          <button type="button" id="read">Read this page</button
+          ><button type="button" id="pin">Pin job</button>
+        </div>
+        <p id="hint"></p>
+      </section>
+      <label>Title<input name="title" maxlength="180" required /></label>
+      <label>Company<input name="company" maxlength="150" required /></label>
+      <label>Location<input name="location" maxlength="180" /></label>
+      <label>Posting URL<input type="url" maxlength="2000" name="url" /></label>
+      <label
+        >Description<textarea
+          name="description"
+          rows="6"
+          maxlength="40000"
+        ></textarea>
+      </label>
+      <button type="button" id="check">Check required skills</button>
+      <div id="match" aria-live="polite" hidden></div>
+      <button id="tailor" type="submit" hidden>
+        Save job &amp; review LaTeX copy
+      </button>
+      <button type="submit" id="studio">
+        Save &amp; open questions and cover letter
+      </button>
+      <button id="saveJob" type="submit">Save job</button
+      ><button type="button" id="changeWorkspace">Change workspace</button>
+    </form>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

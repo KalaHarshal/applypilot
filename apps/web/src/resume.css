@@ -1,0 +1,213 @@
+.resume .desk,
+.resume .pair {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.35fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 24px;
+}
+.resume .pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.resume .stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.resume textarea {
+  width: 100%;
+  resize: vertical;
+  font:
+    400 14px/1.55 "DM Sans Variable",
+    sans-serif;
+  padding: 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  color: inherit;
+}
+.resume label[for] {
+  text-transform: capitalize;
+}
+.resume .controls input {
+  flex: 1;
+  min-width: 120px;
+}
+.resume .paperArea,
+.resume .review {
+  background: var(--soft);
+  border-radius: 16px;
+  padding: 20px;
+}
+.resume .paperArea {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+.resume .archive {
+  padding: 0;
+}
+.resume .archive .row.wrap {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.resume .sheet {
+  padding: 8%;
+  background: var(--surface);
+  box-shadow: 0 4px 10px #12362810;
+  min-height: 540px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font:
+    14px/1.58 Arial,
+    sans-serif;
+}
+.sheet .heading {
+  font-size: 17px;
+}
+.sheet .heading strong {
+  color: var(--accent);
+  font-size: 30px;
+}
+.sheet h3 {
+  color: var(--accent);
+  text-transform: uppercase;
+  font:
+    700 14px/1.5 Arial,
+    sans-serif;
+  letter-spacing: 0.07em;
+  margin: 22px 0 5px;
+}
+.sheet.Classic .heading {
+  text-align: center;
+}
+.sheet.Classic h3,
+.sheet.Classic strong {
+  color: var(--ink);
+  text-transform: capitalize;
+  letter-spacing: normal;
+}
+.sheet .changed {
+  background: var(--warm);
+}
+@media (max-width: 950px) {
+  nav button {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 840px) {
+  .resume .desk,
+  .resume .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resume .paperArea {
+    position: static;
+    max-height: none;
+  }
+  .resume .card,
+  .resume .paperArea {
+    padding: 14px;
+  }
+}
+@media (max-width: 530px) {
+  aside {
+    flex-wrap: wrap;
+  }
+  aside .brand {
+    height: 46px;
+  }
+  aside nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  aside nav button {
+    padding: 11px;
+  }
+}
+.resume small {
+  background: none;
+  color: var(--muted);
+  padding: 0;
+}
+.resume .sheet small {
+  display: block;
+  font-size: 13px;
+  color: inherit;
+  margin-top: 6px;
+}
+.resume .sheet .changed {
+  border-left: 3px solid #e2b14d;
+  padding-left: 8px;
+}
+.resume .archive button {
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+}
+.discovery .vacancy small:empty {
+  display: none;
+}
+.personal {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 28px);
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+.personal fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.personal p {
+  margin: 6px 0 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.personal .approval {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.personal input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #156354;
+}
+.personal textarea,
+.personal input:not([type="checkbox"]) {
+  width: 100%;
+  line-height: 1.5;
+  margin: 6px 0;
+}
+.personalProject {
+  background: var(--soft);
+  border-radius: 12px;
+  margin: 10px 0;
+  padding: 6px 16px 12px;
+}
+.requirementList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 8px;
+}
+.personal details {
+  padding: 10px;
+  background: var(--soft);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.personal summary {
+  cursor: pointer;
+}
+.personal .row {
+  margin: 12px 0;
+}

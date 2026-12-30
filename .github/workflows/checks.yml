@@ -1,0 +1,98 @@
+name: ApplyPilot checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-bookworm
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: pilot_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 4s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extension worker
+        run: node --test tests/extension.mjs tests/password.mjs
+      - name: Check Gmail import fixture
+        run: python tests/test_gmail_sync.py
+      - name: Web
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm audit
+          npm run lint
+          npm test
+          npm run build
+      - name: API
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:ci@127.0.0.1:5432/pilot_test
+        run: |
+          pip install -r requirements-dev.txt
+          ruff check app migrations tests
+          alembic upgrade head
+          alembic check
+          python -m pytest -q
+          STATIC_DIR=../web/dist python -m pytest -q tests/test_navigation.py
+          alembic downgrade base
+          alembic upgrade head
+      - name: Synthetic form tests
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python tests/check_forms.py
+          python tests/check_reader.py
+      - name: Compose smoke test
+        run: |
+          docker compose config -q
+          docker compose -f compose.yaml -f compose.full.yaml config -q
+          docker compose up --build -d
+          curl --retry 20 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:3000/api/v1/health
+          curl --fail http://127.0.0.1:3000/api/v1/profile | grep 'Maya Rao'
+          python tests/check_dashboard.py
+          python tests/check_settings.py
+          python tests/check_refresh.py
+          python tests/check_stability.py
+          python tests/check_discovery.py
+          python tests/check_placement.py
+          python tests/check_release.py
+          python tests/check_evidence.py
+          python tests/check_board.py
+          python tests/check_next.py
+          python tests/check_twenty.py
+          python tests/check_audit.py
+          python tools/workspace.py backup "$RUNNER_TEMP/pilot.dump"
+          python tools/workspace.py restore "$RUNNER_TEMP/pilot.dump" --database recovery_ci
+
+      - name: Full mode PDF smoke test
+        run: |
+          docker compose -f compose.yaml -f compose.full.yaml up -d --build
+          docker compose exec -T app python - <<'PY'
+          import json, urllib.request
+          body = json.dumps({"name":"Demo","education":"₹250","skills":["React"]}).encode()
+          request = urllib.request.Request("http://renderer:8010/render",body,{"Content-Type":"application/json"})
+          with urllib.request.urlopen(request,timeout=25) as response:
+              assert response.read(5)==b"%PDF-"
+          PY
+      - name: Audit API dependencies
+        working-directory: apps/api
+        run: |
+          pipx run pip-audit -r requirements.txt --no-deps --disable-pip --format json --output audit.json || {
+            python - <<'PY'
+          import json
+          issues = [v for p in json.load(open("audit.json"))["dependencies"] for v in p.get("vulns", [])]
+          if len(issues)!=1 or issues[0]["id"]!="CVE-2026-137940" or issues[0]["fix_versions"]:
+              raise SystemExit(f"Review advisory report {issues}")
+          print("::warning::Unresolved Pillow advisory CVE-2026-137940")
+          PY
+          }

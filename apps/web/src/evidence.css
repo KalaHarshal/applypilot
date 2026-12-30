@@ -1,0 +1,126 @@
+.evidencePick,
+.sourceBox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.evidencePick p,
+.evidencePick h3 {
+  margin: 0;
+  line-height: 1.5;
+}
+.evidencePick p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.evidencePick a,
+.sourceBox a {
+  color: var(--green);
+  text-decoration: none;
+  font-size: 14px;
+}
+.sourceBox svg {
+  vertical-align: middle;
+}
+.sourceBox {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  gap: 9px;
+}
+.evidencePick .primary {
+  justify-content: center;
+}
+.projectQuote {
+  border-left: 3px solid var(--green);
+  padding: 4px 14px;
+}
+.projectQuote p {
+  margin-top: 6px;
+}
+.commitList,
+.fileList {
+  max-height: 32vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.commitList button,
+.fileList > div {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 14px;
+  width: 100%;
+  align-items: center;
+}
+.commitList button:hover,
+.fileList > div:has(:checked) {
+  background: var(--soft);
+}
+.commitList button > span {
+  min-width: 0;
+}
+.commitList span span,
+.commitInfo > span {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 13px;
+}
+.commitList svg,
+.fileList input {
+  flex-shrink: 0;
+}
+.fileList label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.fileList input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+}
+.commitInfo {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 16px;
+}
+.commitInfo h3 {
+  margin-top: 8px;
+}
+.tagBtn,
+.skillRef {
+  border: 1px solid var(--line);
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.tagBtn[aria-pressed="true"],
+.skillRef {
+  background: var(--green);
+  color: white;
+}
+.proof {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.proof .sourceBox {
+  margin: 10px 0;
+}
+.project .sourceBox a,
+.proof .sourceBox a,
+.studio .sourceBox a {
+  display: block;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

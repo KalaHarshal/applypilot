@@ -1,0 +1,45 @@
+.career {
+  min-width: 0;
+  margin: 16px 0;
+}
+.career details,
+.repoReview {
+  margin: 9px 0;
+  padding: 15px 18px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.career summary {
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  color: var(--accent);
+}
+.career summary small {
+  float: right;
+  background: var(--soft);
+  border-radius: 20px;
+  padding: 2px 9px;
+}
+.career details[open] summary {
+  margin-bottom: 15px;
+}
+.career .formgrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+.career .tokens button[aria-pressed="true"] {
+  background: #135b50;
+  color: white;
+}
+.career .repoReview .tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.career textarea {
+  width: 100%;
+  margin: 5px 0;
+}

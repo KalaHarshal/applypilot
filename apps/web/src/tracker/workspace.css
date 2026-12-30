@@ -1,0 +1,176 @@
+.boardOptions {
+  margin: 0 0 20px;
+  gap: 8px;
+}
+.boardOptions select,
+.bulkBar select {
+  width: auto;
+  max-width: 175px;
+  font-size: 14px;
+  padding: 10px 12px;
+  border-color: var(--line);
+}
+.boardOptions .connect:last-child {
+  margin-left: auto;
+}
+.boardOptions [aria-pressed="true"],
+.transfer [aria-pressed="true"] {
+  background: var(--soft);
+  border-color: #94bdae;
+  color: var(--accent);
+}
+.bulkBar {
+  background: #123c39;
+  padding: 12px 18px;
+  border-radius: 12px;
+  color: #fff;
+  margin-bottom: 16px;
+}
+.bulkBar button {
+  color: #e4f5b0;
+}
+.bulkBar select {
+  color: var(--accent);
+  margin-left: auto;
+}
+.tileFrame {
+  position: relative;
+  min-width: 0;
+}
+.tileFrame .company {
+  padding-right: 23px;
+  min-width: 0;
+}
+.tileFrame .company > svg {
+  display: none;
+}
+.starCard,
+.tileFrame > input {
+  position: absolute;
+  right: 9px;
+  top: 15px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.tileFrame > input {
+  width: 18px;
+  height: 18px;
+  top: 20px;
+  right: 16px;
+  accent-color: var(--green);
+}
+.starCard[aria-pressed="true"] svg {
+  color: var(--warning);
+  fill: #ffd872;
+}
+.starCard:hover {
+  background: var(--warm);
+  border-radius: 9px;
+}
+.tileFrame:has(input:checked) .tile {
+  border-color: var(--green);
+  background: var(--soft);
+}
+.listing .tile {
+  padding-right: 45px;
+}
+.listing .company {
+  padding-right: 0;
+}
+.tracker .listing .tileFrame {
+  margin-bottom: 10px;
+}
+.transfer hr {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  margin: 22px 0;
+}
+.transfer .dropfile {
+  padding: 18px;
+  border: 1px dashed #7ca39c;
+  background: var(--soft);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  margin: 14px 0;
+}
+.dropfile input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.dropfile:focus-within {
+  outline: 2px solid var(--green);
+}
+.transfer .records {
+  overflow: auto;
+  max-height: 34vh;
+  margin: 12px 0 18px;
+}
+.records label {
+  display: flex;
+  gap: 10px;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.records input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: var(--green);
+}
+.records label:has(input:disabled) {
+  color: var(--warning);
+}
+.presetBoards {
+  margin: 16px 0 20px;
+  padding: 15px 16px;
+  background: var(--soft);
+  border-radius: 14px;
+}
+.presetBoards .row {
+  margin-top: 12px;
+  gap: 6px;
+}
+.presetBoards button {
+  padding: 9px;
+  font-size: 13px;
+}
+@media (max-width: 650px) {
+  .boardOptions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .boardOptions select,
+  .boardOptions .connect {
+    max-width: none;
+    width: 100%;
+    font-size: 13px;
+    justify-content: center;
+  }
+  .boardOptions .connect:last-child {
+    margin: 0;
+  }
+  .listing .tile {
+    padding-right: 16px;
+  }
+  .listing .tile .company {
+    padding-right: 30px;
+  }
+  .bulkBar select {
+    margin: 0;
+  }
+  .tracker .tabs {
+    flex-wrap: wrap;
+  }
+}

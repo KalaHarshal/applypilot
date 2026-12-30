@@ -1,0 +1,11 @@
+FROM python:3.12-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /render
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean && apt-get -o Acquire::Retries=4 update && \
+    apt-get -o Acquire::Retries=4 install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended && rm -rf /var/lib/apt/lists/*
+COPY apps/api/requirements.txt .
+RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt && useradd --create-home pilot
+COPY apps/api/app/renderer.py apps/api/app/profile.py apps/api/app/matching.py apps/api/app/eligibility.py apps/api/app/github.py apps/api/app/validation.py ./app/
+USER pilot
+CMD ["uvicorn","app.renderer:service","--host","0.0.0.0","--port","8010","--limit-concurrency","4"]
