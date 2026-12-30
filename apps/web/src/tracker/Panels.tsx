@@ -321,33 +321,37 @@ export function Details({
       >
         Tailor in Resume Studio ↗
       </a>
-      <p>
-        <a
-          className="link"
-          href={"#planner/" + row.id}
-          target="_blank"
-          rel="noopener"
-        >
-          Schedule or add contact ↗
-        </a>
-      </p>
-      <Studio
-        card={row}
-        unsaved={
-          draft.stage !== row.stage ||
-          draft.notes !== row.notes ||
-          draft.follow_up !== row.follow_up
-        }
-        onRecord={() =>
-          setDraft({
-            ...row,
-            stage: ["Preparing", "Saved"].includes(row.stage)
-              ? "Applied"
-              : row.stage,
-            version: row.version + 1,
-          })
-        }
-      />
+      {import.meta.env.MODE !== "portfolio" && (
+        <>
+          <p>
+            <a
+              className="link"
+              href={"#planner/" + row.id}
+              target="_blank"
+              rel="noopener"
+            >
+              Schedule or add contact ↗
+            </a>
+          </p>
+          <Studio
+            card={row}
+            unsaved={
+              draft.stage !== row.stage ||
+              draft.notes !== row.notes ||
+              draft.follow_up !== row.follow_up
+            }
+            onRecord={() =>
+              setDraft({
+                ...row,
+                stage: ["Preparing", "Saved"].includes(row.stage)
+                  ? "Applied"
+                  : row.stage,
+                version: row.version + 1,
+              })
+            }
+          />
+        </>
+      )}
       <form
         ref={guard}
         className="fields"
@@ -405,7 +409,7 @@ export function Details({
               {info.data.description || "No description saved."}
             </p>
           </details>
-          {info.data.description && (
+          {import.meta.env.MODE !== "portfolio" && info.data.description && (
             <Analyzer description={info.data.description} />
           )}
           <h3>Activity</h3>

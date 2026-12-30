@@ -14,3 +14,6 @@ client_secret*.json
 credentials.json
 token.json
 .github/modernize/
+
+.vercel/
+ApplyPilot-Projects.json

@@ -6,7 +6,8 @@
     "test": "vitest run",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "lint": "eslint src --max-warnings 0 && prettier --check src eslint.config.js"
+    "lint": "eslint src --max-warnings 0 && prettier --check src eslint.config.js",
+    "build:demo": "tsc --noEmit && vite build --mode portfolio"
   },
   "type": "module",
   "dependencies": {

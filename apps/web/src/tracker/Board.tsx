@@ -69,6 +69,7 @@ export function Board() {
   const [text, setText] = useState("");
   const [panel, setPanel] = useState<"add" | "connect" | "csv" | number | null>(
     () =>
+      import.meta.env.MODE !== "portfolio" &&
       location.hash === "#applications/connect"
         ? "connect"
         : Number(location.hash.split("/")[1]) || null,
@@ -284,14 +285,18 @@ export function Board() {
           <p>Track your next move, from saved roles to offers.</p>
         </div>
         <div className="row wrap">
-          <button className="connect" onClick={() => show("csv")}>
-            <FileSpreadsheet />
-            CSV
-          </button>
-          <button className="connect" onClick={() => show("connect")}>
-            <Puzzle />
-            Chrome extension
-          </button>
+          {import.meta.env.MODE !== "portfolio" && (
+            <>
+              <button className="connect" onClick={() => show("csv")}>
+                <FileSpreadsheet />
+                CSV
+              </button>
+              <button className="connect" onClick={() => show("connect")}>
+                <Puzzle />
+                Chrome extension
+              </button>
+            </>
+          )}
           <button className="primary" onClick={() => show("add")}>
             <Plus />
             Add job
