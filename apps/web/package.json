@@ -1,6 +1,6 @@
 {
   "name": "applypilot-web",
-  "version": "0.44.2",
+  "version": "0.45.0",
   "description": "Local ApplyPilot dashboard",
   "scripts": {
     "test": "vitest run",

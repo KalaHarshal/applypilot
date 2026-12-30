@@ -1,6 +1,29 @@
-# ApplyPilot · M44.2
+# ApplyPilot · M45
 
-Dashboard 0.44.2 · Chrome assistant 0.11.1 · Database revision 0011
+Dashboard 0.45.0 · Chrome assistant 0.11.2 · Database revision 0011
+
+## Upgrading from M44.2 on Windows
+
+1. Keep the old app running while you run `npm run backup` from its folder. Confirm the dump exists. Stop it using `docker compose down` without removing volumes.
+2. Extract this project separately and copy the latest working .env next to compose.yaml. Preserve your current password, workspace, access key and database. Do not run password rotation again.
+3. Run `npm run setup` or `npm run full` for the local LaTeX service, then `npm run doctor`. Open http://127.0.0.1:3000.
+4. Replace files in your installed unpacked extension directory with the contents of apps/extension and reload it in chrome://extensions. Alternatively disable the older copy and Load unpacked from apps/extension. Check 0.11.2, pair again if requested and refresh the job tab.
+
+## LinkedIn job reader
+
+Open the job, wait for the About the job section and click ApplyPilot. The reader looks for the heading, expands a recognized description disclosure and removes tracking parameters on job URLs. Check that the requirements are complete. If LinkedIn changes the layout, expand …more manually, select the description, then use Read description beside the field. It keeps your title and company. Unpin any previous job first. Check required skills before saving. Existing saved cards are not overwritten by a new capture.
+
+## My profile → Project library
+
+Enter your GitHub profile URL, expand Browse projects, allow the lookup and choose Fetch public projects. This sends the username to GitHub on request. Browse the results and load additional pages if needed. No GitHub sign-in or token is needed for public projects. For offline use, Open a local list accepts a JSON file with owner and items containing name, private and archived flags. Only open trusted lists. Keep any personal list outside your source tree. Opening a list does not contact GitHub.
+
+Review forks and archived projects. Select items and add them to your draft. Up to 20 projects fit in a profile. Add your own contributions and verify technologies before saving. Imported items start In progress. Mark only finished work Completed in the project details. A private list entry adds the name to the draft without linking the repository. Rename or remove confidential names before exporting. You can also link GitHub directly to a project already in your profile.
+
+## Resume Studio
+
+Pick a saved job or paste a description. LaTeX copy groups the work into Match (when a role is selected), Edit, Checks and Export. Use Checks for quality, differences and PDF testing. In Export confirm the claims and use your own template if desired. Save or download before navigating away. Visual draft is separate. Use Copy reviewed sections to visual draft to transfer the edited skills and projects. The version comparison button compares two saved visual versions.
+
+Older notes below describe previous releases. Use the M45 labels above.
 
 ## M44.2 · Guided résumé tailoring
 

@@ -146,6 +146,7 @@ Databases: PostgreSQL""")
     p.goto(p.evaluate("window.openedUrl"))
     p.set_viewport_size(dict(width=1440, height=980))
     p.get_by_text("Prioritize relevant skills and projects").click()
+    p.locator("#studioSteps").get_by_text("Edit",exact=False).click()
     assert p.locator(".personalProject").first.inner_text().startswith("Example Chat")
     assert p.get_by_text("Download .tex", exact=True).is_disabled()
     project = p.locator(".personalProject").filter(has_text="Example Map").first
@@ -154,8 +155,10 @@ Databases: PostgreSQL""")
     assert "Built a map" in p.get_by_label("Bullets for Example Map").input_value()
     project.get_by_text("Undo last suggestion").click()
     assert "Created a map" in p.get_by_label("Bullets for Example Map").input_value()
+    p.locator("#studioSteps").get_by_text("Checks",exact=False).click()
     p.get_by_text("Check edited coverage").click()
     p.get_by_text("Edited coverage ·", exact=False).wait_for()
+    p.locator("#studioSteps").get_by_text("Export",exact=False).click()
     p.get_by_text("Use your own Overleaf template").click()
     p.get_by_label("Overleaf template").set_input_files(
         {

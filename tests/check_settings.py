@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     assert p.evaluate("document.documentElement.scrollWidth") <= 320
     p.goto(base)
     p.reload()
-    expect(p.get_by_role("button", name="Collapse LaTeX review")).to_be_visible()
+    expect(p.get_by_role("button", name="LaTeX copy", pressed=True)).to_be_visible()
     p.goto(base + "#overview")
     p.reload()
     p.get_by_text("/ 8", exact=True).wait_for()

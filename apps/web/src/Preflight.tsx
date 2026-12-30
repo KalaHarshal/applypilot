@@ -143,31 +143,38 @@ export function Preflight({
           Review skills, project order and bullet changes. The master stays
           unchanged.
         </p>
-        <div className="draftPair">
-          {[master, edited].map((lines, i) => {
-            const remaining = [...(i ? master : edited)];
-            return (
-              <div key={i}>
-                <b>{i ? "Edited copy" : "Master"}</b>
-                {lines.map((line, k) => {
-                  const index = remaining.indexOf(line);
-                  if (index >= 0) remaining.splice(index, 1);
-                  return (
-                    <div
-                      className={
-                        index < 0 ? (i ? "addedLine" : "removedLine") : ""
-                      }
-                      key={k}
-                    >
-                      {index < 0 ? (i ? "+ " : "− ") : ""}
-                      {line}
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </div>
+        {JSON.stringify(master) === JSON.stringify(edited) ? (
+          <p>No changes to skills or projects yet.</p>
+        ) : (
+          <div className="draftPair">
+            {[master, edited].map((lines, i) => {
+              const remaining = [...(i ? master : edited)];
+              return (
+                <div key={i}>
+                  <b>{i ? "Edited copy" : "Master"}</b>
+                  {lines.map((line, k) => {
+                    const index = remaining.indexOf(line);
+                    if (index >= 0) {
+                      remaining.splice(index, 1);
+                      return null;
+                    }
+                    return (
+                      <div
+                        className={
+                          index < 0 ? (i ? "addedLine" : "removedLine") : ""
+                        }
+                        key={k}
+                      >
+                        {index < 0 ? (i ? "+ " : "− ") : ""}
+                        {line}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </details>
       {repeated > 0 && (
         <p>Remove {repeated} repeated project bullet(s) to save space.</p>

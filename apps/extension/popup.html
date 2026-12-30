@@ -123,13 +123,17 @@
       <label>Company<input name="company" maxlength="150" required /></label>
       <label>Location<input name="location" maxlength="180" /></label>
       <label>Posting URL<input type="url" maxlength="2000" name="url" /></label>
-      <label
-        >Description<textarea
-          name="description"
-          rows="6"
-          maxlength="40000"
-        ></textarea>
-      </label>
+      <div class="readTools">
+        <label for="jobBody">Description</label>
+        <button type="button" id="readBody">Read description</button>
+      </div>
+      <p id="bodyStatus" role="status"></p>
+      <textarea
+        id="jobBody"
+        name="description"
+        rows="6"
+        maxlength="40000"
+      ></textarea>
       <button type="button" id="check">Check required skills</button>
       <div id="match" aria-live="polite" hidden></div>
       <button id="tailor" type="submit" hidden>

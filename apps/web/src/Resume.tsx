@@ -1,3 +1,4 @@
+import "./studio.css";
 import { StartReview } from "./Coach";
 import { projectBlocks, visualTex } from "./overleaf";
 import { useUnsavedGuard } from "./useUnsavedGuard";
@@ -16,6 +17,7 @@ import {
 import { api, type Profile } from "./profile";
 import { useBoard } from "./tracker/data";
 import "./resume.css";
+import "./studio.css";
 
 const fields = [
   "summary",
@@ -165,6 +167,11 @@ export function Resume({
     window.confirm(
       "Discard the current LaTeX edits and start from your saved profile?",
     );
+  const [visual, setVisual] = useState(
+    () =>
+      !version ||
+      (reviewMode === "closed" && !location.hash.endsWith("/latex")),
+  );
   const [reviewId, reviewAgain] = useState(0);
   const [compare, setCompare] = useState(false);
   const [left, selectLeft] = useState(0);
@@ -197,6 +204,8 @@ export function Resume({
       )
     )
       return;
+    if (!canSwitch()) return;
+    setVisual(true);
     const restored = v
       ? { body: v.body, parent: v.id, target: v.target, label: v.label }
       : initial(profile);
@@ -246,11 +255,20 @@ export function Resume({
     <div className="resume">
       <div className="row between wrap">
         <h1>Resume Studio</h1>
+        {!compare && (
+          <div className="editorChoice" role="group" aria-label="Editor">
+            <button aria-pressed={!visual} onClick={() => setVisual(false)}>
+              LaTeX copy
+            </button>
+            <button aria-pressed={visual} onClick={() => setVisual(true)}>
+              Visual draft
+            </button>
+          </div>
+        )}
         <button
           className="connect"
           disabled={versions.length < 2 && !compare}
           onClick={() => {
-            if (!canSwitch()) return;
             selectLeft(versions[1]?.id);
             selectRight(versions[0]?.id);
             setCompare(!compare);
@@ -260,18 +278,18 @@ export function Resume({
           {compare ? "Back to editor" : "Compare versions"}
         </button>
       </div>
-      {!compare && !!version && (
-        <StartReview
-          canSwitch={canSwitch}
-          start={(id) => {
-            edit((current) => ({ ...current, target: id }));
-            reviewAgain((n) => n + 1);
-          }}
-        />
-      )}
-      {!compare && (
+      <div hidden={compare} className="jobBar">
+        {!!version && (
+          <StartReview
+            canSwitch={canSwitch}
+            start={(id) => {
+              edit((current) => ({ ...current, target: id }));
+              setVisual(false);
+              reviewAgain((n) => n + 1);
+            }}
+          />
+        )}
         <div className="targetPicker">
-          {" "}
           <label>
             Target application
             <select
@@ -291,12 +309,11 @@ export function Resume({
           </label>
           {board.error && <p role="alert">{board.error.message}</p>}
         </div>
-      )}
-      {!compare && (
+      </div>
+      <div hidden={visual || compare}>
         <Personal
           onDirty={setLatexDirty}
           key={version + "-" + target + "-" + reviewId}
-          reviewMode={reviewId ? "open" : reviewMode}
           transfer={(skills, projects) => {
             if (
               !confirm(
@@ -305,13 +322,16 @@ export function Resume({
             )
               return;
             update({ skills, projects });
-            document.getElementById("skills")?.focus();
+            setVisual(true);
+            requestAnimationFrame(() =>
+              document.getElementById("skills")?.focus(),
+            );
           }}
           profile={profile}
           version={version}
           target={target}
         />
-      )}
+      </div>
       {history.error && <p role="alert">{history.error.message}</p>}
       {compare ? (
         <>
@@ -325,12 +345,10 @@ export function Resume({
           </div>
         </>
       ) : (
-        <>
+        <div hidden={!visual}>
           <p>
-            Save a PDF version or download this draft as a standalone LaTeX
-            file. The export uses a simple A4 layout. To preserve your own
-            template, use the Overleaf review above. Your master stays
-            unchanged.
+            Separate visual draft · Save a version for PDF download. To bring
+            across LaTeX edits, use Export in the LaTeX copy.
           </p>
           <div className="desk">
             <div className="stack">
@@ -519,7 +537,7 @@ export function Resume({
               </small>
             </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

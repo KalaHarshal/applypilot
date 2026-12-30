@@ -420,3 +420,25 @@ textarea {
   text-decoration: underline;
   font-size: 12px;
 }
+
+.readTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#readBody {
+  width: auto;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  font-size: 13px;
+}
+#bodyStatus {
+  font-size: 12px;
+  line-height: 1.45;
+}
+#bodyStatus:empty {
+  display: none;
+}

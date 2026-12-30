@@ -40,6 +40,7 @@ with sync_playwright() as pw:
     expect(numbers.last).to_have_text("100%")
     expect(numbers.first).to_have_text(before)
     assert p.request.get(base + "/api/v1/profile").json() == profile
+    p.locator("#studioSteps").get_by_text("Export",exact=False).click()
     download = p.get_by_text("Download .tex", exact=True)
     assert download.is_disabled()
     p.get_by_text("I reviewed the skills", exact=False).click()
@@ -49,6 +50,7 @@ with sync_playwright() as pw:
     p.once("dialog", lambda dialog: dialog.dismiss())
     p.get_by_role("combobox", name="Target application").select_option("")
     expect(numbers.last).to_have_text("100%")
+    p.locator("#studioSteps").get_by_text("Match",exact=False).click()
     coach.get_by_text("Undo last coach edit").click()
     assert download.is_disabled()
     expect(numbers.last).to_have_text(before)

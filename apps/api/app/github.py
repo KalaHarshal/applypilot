@@ -76,8 +76,12 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def request(path):
+    return github_json("repos/" + path)
+
+
+def github_json(path):
     req = Request(
-        "https://api.github.com/repos/" + path,
+        "https://api.github.com/" + path,
         headers={
             "User-Agent": "ApplyPilot/0.7",
             "Accept": "application/vnd.github+json",
@@ -87,7 +91,7 @@ def request(path):
         with build_opener(NoRedirect).open(req, timeout=12) as response:
             body = response.read(5_000_001)
         if len(body) > 5_000_000:
-            raise HTTPException(413, "Commit too large. Select a smaller change.")
+            raise HTTPException(413, "GitHub response too large. Narrow the request.")
         return json.loads(body)
     except HTTPError as exc:
         if exc.code in (403, 429):
@@ -96,7 +100,7 @@ def request(path):
             ) from exc
         if exc.code in (404, 409):
             raise HTTPException(
-                404, "No public commits found. Check the repository and commit."
+                404, "No public GitHub data found. Check the username or repository."
             ) from exc
         raise HTTPException(502, "GitHub could not complete this request.") from exc
     except (OSError, TransportError, ValueError) as exc:
@@ -207,3 +211,41 @@ def project_overview(body: Repository):
         "manifests": manifests,
         "skills": skills(", ".join(hints))[:24],
     }
+
+
+class ProjectList(InputModel):
+    owner: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}$")
+    page: int = Field(default=1, ge=1, le=10000)
+    confirmed: bool = Field(strict=True)
+
+
+@router.put("/repositories")
+def repositories(body: ProjectList):
+    if not body.confirmed:
+        raise HTTPException(403, "Confirm the GitHub username first.")
+    rows = github_json(
+        f"users/{body.owner}/repos?type=owner&per_page=100&sort=updated&page={body.page}"
+    )
+    if not isinstance(rows, list):
+        raise HTTPException(502, "GitHub returned an invalid repository list.")
+    items = []
+    for row in rows:
+        if not isinstance(row, dict) or row.get("private") is not False:
+            continue
+        owner, _, name = str(row.get("full_name", "")).partition("/")
+        if (
+            owner.casefold() != body.owner.casefold()
+            or not re.fullmatch(r"[\w.-]{1,100}", name, re.ASCII)
+            or name in (".", "..")
+        ):
+            continue
+        items.append(
+            {
+                "name": name,
+                "language": str(row.get("language") or "")[:80],
+                "description": str(row.get("description") or "")[:400],
+                "fork": bool(row.get("fork")),
+                "archived": bool(row.get("archived")),
+            }
+        )
+    return {"items": items, "more": len(rows) == 100}

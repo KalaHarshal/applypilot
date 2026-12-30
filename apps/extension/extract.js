@@ -19,15 +19,148 @@ export async function extract() {
   const selection = clean(window.getSelection()?.toString());
   const url = new URL(location.href);
   url.username = url.password = "";
-  const jobId = url.searchParams.get("currentJobId");
-  if (
-    jobId &&
-    /^\d+$/.test(jobId) &&
-    /(^|\.)linkedin\.com$/.test(url.hostname)
-  ) {
+  const linked = /(^|\.)linkedin\.com$/.test(url.hostname);
+  const jobId =
+    url.searchParams.get("currentJobId") ||
+    url.pathname.match(/\/jobs\/view\/(?:[^/]*-)?(\d+)\/?$/)?.[1];
+  if (linked && jobId && /^\d+$/.test(jobId)) {
     url.pathname = "/jobs/view/" + jobId + "/";
     url.search = "";
     url.hash = "";
+  }
+
+  // LinkedIn also renders cards without stable classes. Stop at the next
+  // section, even if the description and recommendations share a parent.
+  const visible = (el) =>
+    el.getClientRects().length &&
+    !el.closest('[hidden],[aria-hidden="true"],nav,aside,form') &&
+    getComputedStyle(el).visibility !== "hidden";
+  const about = /^about (?:the|this) (?:job|role)\s*:?$/i;
+  const end =
+    /^(?:set (?:an? )?alert|job search faster|about the company|similar jobs|more jobs|people also viewed|meet the hiring team|how you match|see how you compare|recommended for you|benefits found in job post)\b/i;
+  const tidy = (value) =>
+    clean(value)
+      .split(/\n+/)
+      .map((s) => s.trim())
+      .filter((s) => !about.test(s))
+      .join("\n")
+      .split(
+        /\n(?=set (?:an? )?alert|job search faster|about the company|similar jobs|meet the hiring team|more jobs|how you match|see how you compare)/i,
+      )[0]
+      .replace(/(?:…|\.{3})?\s*(?:(?:see|show) )?(?:more|less)\s*$/i, (m) =>
+        /^(?:…|\.{3}|\s*(?:see|show) |\n)/i.test(m) ? "" : m,
+      )
+      .trim();
+  function linkedCard() {
+    if (!linked) return null;
+    const heading = [
+      ...document.querySelectorAll(
+        "h1,h2,h3,h4,[role=heading],p,strong,span,div",
+      ),
+    ].find(
+      (el) =>
+        el.childElementCount < 3 &&
+        el.textContent.length < 45 &&
+        about.test(clean(el.textContent)) &&
+        visible(el),
+    );
+    if (!heading) {
+      const content = clean(
+        document.querySelector("main,[role=main]")?.innerText ||
+          document.body.innerText,
+      );
+      const portion = content.split(
+        /(?:^|\n)about (?:the|this) (?:job|role)\s*:?\s*\n/i,
+      )[1];
+      return portion
+        ? {
+            body: tidy(portion),
+            partial: /(?:…|\.{3})\s*more\s*$/i.test(portion),
+          }
+        : null;
+    }
+    let node = heading;
+    for (
+      let depth = 0;
+      node && depth < 7 && node !== document.body;
+      depth++, node = node.parentElement
+    ) {
+      const lines = [];
+      let control;
+      for (let el = node.nextElementSibling; el; el = el.nextElementSibling) {
+        if (!visible(el)) continue;
+        const value = clean(el.innerText);
+        if (end.test(value) || el.matches("aside,footer,nav,form")) break;
+        if (
+          el.matches("section,article") &&
+          lines.length &&
+          el.querySelector("h2,h3,[role=heading]")
+        )
+          break;
+        if (!control)
+          control = [
+            el,
+            ...el.querySelectorAll("button,[role=button],span"),
+          ].find(
+            (b) =>
+              (b.matches("button,[role=button]") ||
+                (b.matches("span") &&
+                  b.childElementCount === 0 &&
+                  /^(?:…|\.{3})\s*more$/i.test(clean(b.innerText)))) &&
+              !b.closest("a,form,nav,aside,[role=link],[aria-haspopup]") &&
+              visible(b) &&
+              /^(?:…|\.{3})?\s*(?:see |show )?more(?: of (?:the )?job description)?$/i.test(
+                clean(b.innerText || b.getAttribute("aria-label")),
+              ) &&
+              b.getAttribute("aria-expanded") !== "true",
+          );
+        lines.push(value);
+      }
+      const body = tidy(lines.join("\n"));
+      if (body)
+        return {
+          body,
+          control,
+          partial: /(?:…|\.{3})\s*more\s*$/i.test(lines.join("\n")),
+        };
+      if (node.matches("section,article,main")) break;
+    }
+    return null;
+  }
+  function linkedMeta() {
+    if (!linked) return {};
+    const area = document.querySelector(
+      ".job-details-jobs-unified-top-card__primary-description-container,.jobs-unified-top-card__primary-description",
+    );
+    const candidates = document.querySelectorAll("p,div,span");
+    for (const el of candidates) {
+      if (
+        el.childElementCount > 6 ||
+        el.textContent.length > 180 ||
+        !/[·•]/.test(el.textContent) ||
+        !visible(el)
+      )
+        continue;
+      const line = clean(el.innerText);
+      if (line.includes("\n")) continue;
+      const [name, place] = line.split(/[·•]/).map(clean);
+      if (
+        !name ||
+        !place ||
+        /applicants?|ago|reposted|promoted|clicked apply/i.test(place)
+      )
+        continue;
+      if (
+        /\((?:remote|hybrid|on.site)\)/i.test(place) ||
+        el.querySelector('a[href*="/company/"]')
+      )
+        return { name, place };
+    }
+    return {
+      place: clean(area?.innerText)
+        .split(/[·•\n]/)[0]
+        .trim(),
+    };
   }
   function structured() {
     const jobs = [];
@@ -58,9 +191,16 @@ export async function extract() {
       (jobs.length === 1 ? jobs[0] : undefined)
     );
   }
+  let card;
   function description() {
+    card = linkedCard();
+    if (card?.body) return card.body;
+
     return text(
       "#job-details",
+      ".show-more-less-html__markup",
+      ".jobs-box__html-content",
+      '[data-testid="job-details-description"]',
       ".jobs-description__content",
       ".jobs-description-content__text",
       "#jobDescriptionText",
@@ -86,6 +226,21 @@ export async function extract() {
     job = structured();
     body = description();
   }
+  if (!selection && card?.control) {
+    // Only expand the local disclosure directly inside the description card.
+    card.control.click();
+    const previous = body;
+    for (let i = 0; i < 7; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const updated = description();
+      if (updated.length > previous.length && !card?.control) {
+        body = updated;
+        break;
+      }
+      if (updated.length > body.length) body = updated;
+    }
+  }
+  const metadata = linkedMeta();
   const address = [job?.jobLocation].flat()[0]?.address;
   const locationText =
     typeof address === "string"
@@ -125,8 +280,23 @@ export async function extract() {
     .replace(/[^\S\n]+/g, " ")
     .replace(/\n\s*\n/g, "\n")
     .trim();
+  if (linked && body) body = tidy(body);
+  const fullSchema =
+    linked &&
+    body &&
+    schema.length > body.length &&
+    schema
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .includes(body.toLowerCase().replace(/\s+/g, " ").slice(0, 60));
   const desc =
-    selection || body || schema || text("article", "main:not(:has(form))");
+    selection ||
+    (fullSchema ? schema : body) ||
+    schema ||
+    (linked ? "" : text("article", "main:not(:has(form))"));
+  const labeledTitle =
+    linked &&
+    body.match(/^(?:job title|position)\s*:\s*([^\n]+)/im)?.[1]?.trim();
   const amount = job?.baseSalary?.value;
   const pay =
     amount &&
@@ -141,16 +311,19 @@ export async function extract() {
   return {
     company:
       company ||
+      metadata.name ||
       clean([job?.hiringOrganization].flat()[0]?.name) ||
       clean(
         document.querySelector('meta[property="og:site_name"]')?.content,
       ).replace(/^(linkedin|indeed|lever|greenhouse|workday)$/i, ""),
     title:
+      labeledTitle ||
       title ||
       clean(job?.title) ||
       text("main h1", "h1") ||
       document.title.split(" | ")[0],
     location:
+      metadata.place ||
       locationText ||
       text(
         ".posting-categories .location",
@@ -164,7 +337,11 @@ export async function extract() {
     method: selection
       ? "Selected text"
       : body
-        ? "Job description"
+        ? (card?.control || card?.partial) && !fullSchema
+          ? "Possibly incomplete · expand …more on LinkedIn and read again"
+          : linked
+            ? "LinkedIn job description"
+            : "Job description"
         : schema
           ? "Structured job posting"
           : desc

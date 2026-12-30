@@ -34,6 +34,7 @@ async function loadJob(force = false) {
   resetMatch();
   currentKey = "";
   capture.reset();
+  get("bodyStatus").textContent = "";
   get("board").href = "http://127.0.0.1:3000/#applications";
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab || id !== loadId) return;
@@ -45,6 +46,7 @@ async function loadJob(force = false) {
   currentKey = pinned ? "pinned" : key;
   get("pin").textContent = pinned ? "Unpin job" : "Pin job";
   get("read").disabled = pinned;
+  get("readBody").disabled = pinned;
   const saved = stored[currentKey];
   if (
     saved &&
@@ -56,7 +58,7 @@ async function loadJob(force = false) {
     get("hint").textContent = pinned
       ? "Pinned across tabs. Unpin to return to this tab’s draft."
       : "Restored this tab’s draft. Read this page to replace it.";
-    return;
+    if (pinned || saved.description?.trim()) return;
   }
   try {
     if (tab.url && !/^https?:/.test(tab.url)) throw Error();
@@ -67,8 +69,21 @@ async function loadJob(force = false) {
     });
     if (id !== loadId) return;
     if (!result) throw Error();
+    if (edited && saved) {
+      for (const name of ["title", "company", "location", "url"])
+        if (saved[name]?.trim()) result[name] = saved[name];
+    }
+    const shortened = display(result);
+    if (!result.description || result.method.includes("Possibly incomplete"))
+      get("bodyStatus").textContent =
+        "Expand …more, select the job text, then click Read description.";
+    if (edited && saved && result.description) await remember();
     get("hint").textContent =
-      result.method + " · Review before saving." + display(result);
+      result.method +
+      " · " +
+      (result.description?.length || 0) +
+      " characters." +
+      shortened;
   } catch {
     if (id === loadId)
       get("hint").textContent =
@@ -641,6 +656,7 @@ get("check").onclick = async () => {
 
 capture.addEventListener("input", () => {
   edited = true;
+  get("bodyStatus").textContent = "";
   clearTimeout(refreshTimer);
   // An in-flight extraction must never replace a manual edit.
   ++loadId;
@@ -648,6 +664,54 @@ capture.addEventListener("input", () => {
   get("hint").textContent = "Edited draft · Review before saving.";
   remember();
 });
+get("readBody").onclick = async () => {
+  if (currentKey === "pinned" || !currentKey) return;
+  const before = readDraft();
+  if (
+    before.description.trim() &&
+    !confirm("Replace only the description with text from this tab?")
+  )
+    return;
+  const id = ++loadId;
+  const status = get("bodyStatus");
+  status.textContent = "Reading job text…";
+  try {
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    if (id !== loadId || currentKey !== "job:" + tab.id) return;
+    const [frame] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: extract,
+    });
+    if (id !== loadId) return;
+    const result = frame?.result;
+    if (!result?.description?.trim()) {
+      status.textContent =
+        "Select the job text and retry, or paste it below. Your draft is unchanged.";
+      return;
+    }
+    const box = get("jobBody");
+    box.value = result.description.slice(0, box.maxLength);
+    if (!before.location.trim() && result.location)
+      capture.elements.namedItem("location").value = result.location.slice(
+        0,
+        180,
+      );
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    status.textContent =
+      result.method +
+      " · " +
+      box.value.length +
+      " characters" +
+      (result.description.length > box.maxLength ? " · shortened" : "");
+  } catch {
+    if (id === loadId)
+      status.textContent =
+        "Click the extension icon on the job tab to grant access, or paste the description.";
+  }
+};
 get("read").onclick = () => {
   if (
     !readDraft().description ||

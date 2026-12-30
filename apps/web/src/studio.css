@@ -1,0 +1,214 @@
+.resume [hidden] {
+  display: none !important;
+}
+.resume .editorChoice,
+#studioSteps,
+.studioIdentity,
+.stepFoot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.resume .editorChoice {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 4px;
+  margin-left: auto;
+}
+.resume .editorChoice button,
+#studioSteps button {
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  padding: 10px 15px;
+  font-weight: 700;
+  border-radius: 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+.resume .editorChoice button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 5px #10234520;
+}
+.resume .jobBar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin: 22px 0 16px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.resume .targetPicker {
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
+}
+.resume .targetPicker select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.resume .startReview {
+  display: contents;
+}
+.resume .startReview form {
+  grid-column: 1/-1;
+  grid-row: 2;
+  border-top: 1px solid var(--line);
+}
+.resume .startReview .row {
+  grid-column: 2;
+  grid-row: 1;
+}
+.resume .personal {
+  margin-top: 0;
+  padding: clamp(14px, 2vw, 24px);
+}
+.studioIdentity,
+.stepFoot {
+  justify-content: space-between;
+}
+.studioIdentity strong {
+  font: 550 22px/1.3 var(--display);
+  overflow-wrap: anywhere;
+}
+.studioIdentity small,
+.stepFoot small {
+  color: var(--muted);
+}
+#studioSteps {
+  margin: 18px 0;
+  gap: 4px;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 5px;
+  flex-wrap: nowrap;
+  scroll-margin: 100px;
+}
+#studioSteps button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+#studioSteps button span {
+  opacity: 0.75;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#studioSteps button[aria-pressed="true"] {
+  background: #224bb7;
+  color: white;
+  box-shadow: 0 2px 5px #11234520;
+}
+#studioSteps button:hover:not([aria-pressed="true"]) {
+  background: var(--surface);
+  color: var(--ink);
+}
+.stepFoot {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+  gap: 12px;
+}
+.resume .personal details {
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 12px 16px;
+}
+.resume .personal summary {
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.5;
+}
+.resume .personal details[open] > summary {
+  margin-bottom: 12px;
+}
+.resume .personal textarea {
+  min-height: 96px;
+  line-height: 1.6;
+}
+.resume .personalProject input:not([type="checkbox"]) {
+  font-size: 14px;
+}
+.resume .personal .approval {
+  align-items: flex-start;
+}
+.resume .personal .approval input {
+  flex: none;
+}
+.resume .sheet p {
+  white-space: pre-wrap;
+}
+.resume .sheet h3 {
+  margin-top: 16px;
+}
+.resume .paperArea {
+  max-height: none;
+  overflow: visible;
+  position: static;
+}
+@media (max-width: 860px) {
+  .resume .jobBar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+  .resume .startReview .row {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .resume .startReview form {
+    grid-row: 3;
+  }
+  .resume .editorChoice {
+    margin: 0;
+  }
+  .resume .editorChoice button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  #studioSteps button {
+    padding: 10px 2px;
+    font-size: 12px;
+  }
+  #studioSteps button span {
+    display: none;
+  }
+  .resume .personal details {
+    padding: 10px;
+  }
+  .resume button {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .resume .personal .row {
+    flex-wrap: wrap;
+  }
+}
+
+.bulletNote {
+  display: block;
+  color: var(--warning);
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+.personalProject label:not(.approval) {
+  display: block;
+  margin-top: 12px;
+}
+.personalProject input,
+.personalProject textarea {
+  font-weight: 400;
+}
+.resume .personal .personalProject summary {
+  padding: 5px 0;
+}

@@ -30,10 +30,6 @@ export function StartReview({
   return (
     <section className="startReview">
       <div className="row between wrap">
-        <div>
-          <strong>Tailor a résumé to a job</strong>
-          <p>Start with a posting or choose a saved application below.</p>
-        </div>
         <button
           className="connect"
           aria-expanded={open}

@@ -537,3 +537,56 @@ pre {
 .identity > div {
   min-width: 0;
 }
+.repoPicker {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  margin: 12px 0;
+  min-width: 0;
+}
+.repoPicker summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+}
+.repoPicker summary svg {
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.repoPicker .repoChoice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 0;
+  cursor: pointer;
+}
+.repoPicker .repoChoice input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 0;
+}
+.repoList {
+  max-height: 300px;
+  overflow: auto;
+  margin: 10px 0;
+}
+.repoList label {
+  border-bottom: 1px solid var(--line);
+}
+.repoList small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.repoPicker .row {
+  margin: 10px 0;
+}
+.repoPicker input,
+.repoPicker label {
+  min-width: 0;
+  max-width: 100%;
+}

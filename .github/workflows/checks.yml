@@ -61,6 +61,7 @@ jobs:
           curl --retry 20 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:3000/api/v1/health
           curl --fail http://127.0.0.1:3000/api/v1/profile | grep 'Maya Rao'
           python tests/check_dashboard.py
+          python tests/check_projects.py
           python tests/check_settings.py
           python tests/check_refresh.py
           python tests/check_stability.py

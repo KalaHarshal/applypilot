@@ -258,7 +258,7 @@ function Workspace() {
           <Monitor />
           Local workspace
           <br />
-          v0.44.2
+          v0.45.0
         </div>
       </aside>
       <main id="workspace" tabIndex={-1}>

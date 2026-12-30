@@ -72,6 +72,7 @@ with sync_playwright() as pw:
         "Example University" in p.locator("#education").input_value()
         and "Software testing" in p.locator("#education").input_value()
     )
+    click("Visual draft")
     click("Check job fit")
     click("Apply suggested order")
     projects = "Chat — Wrote server.\nUsed PostgreSQL and Python.\n\nShop — Built React UI.\nAdded CSS."

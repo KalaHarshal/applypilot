@@ -1,3 +1,4 @@
+import { GitHubProjects } from "./RepoPicker";
 import { useUnsavedGuard } from "./useUnsavedGuard";
 import { CareerFields, ProjectDetails } from "./Career";
 import { EvidencePicker, Sources } from "./Evidence";
@@ -241,6 +242,13 @@ export function Editor({
           </label>
         ))}
         <h3>Project library</h3>
+        <GitHubProjects
+          url={draft.github ?? ""}
+          projects={projects}
+          add={(added) =>
+            setDraft({ ...draft, projects: [...projects, ...added] })
+          }
+        />
         <p>
           Describe what you personally built. Include the tools you used and
           only results you can verify. Only completed projects are suggested for

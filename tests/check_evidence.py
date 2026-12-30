@@ -100,6 +100,7 @@ with sync_playwright() as pw:
     page.set_viewport_size({"width": 1440, "height": 1040})
     page.goto(base + "#resume/" + str(card["id"]))
     page.reload()
+    click("Visual draft")
     click("Check job fit")
     page.locator(".proof summary").click()
     assert page.locator(".proof .sourceBox").is_visible()

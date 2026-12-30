@@ -1889,3 +1889,32 @@ def test_personal_access(monkeypatch):
     token = c.cookies.get("pilot_session")
     assert c.put(session + "/lock", json={}, headers=headers).status_code == 200
     assert c.get(url, headers={"cookie": "pilot_session=" + token}).status_code == 401
+
+
+def test_public_picker(monkeypatch):
+    urls = []
+
+    def fixture(path):
+        urls.append(path)
+        return [
+            {"full_name": "Dev/Hello", "private": False, "language": "Python"},
+            {"full_name": "Dev/private", "private": True},
+            {"full_name": "Other/Hello", "private": False},
+        ]
+
+    monkeypatch.setattr("app.github.github_json", fixture)
+    path = "/api/v1/github/repositories"
+
+    def fetch(owner, confirmed=True):
+        return client.put(
+            path,
+            json={"owner": owner, "confirmed": confirmed, "page": 2},
+            headers=headers,
+        )
+
+    assert fetch("Dev", False).status_code == 403
+    assert fetch("dev/other").status_code == 422
+    assert not urls
+    result = fetch("dev").json()
+    assert len(result["items"]) == 1 and result["items"][0]["name"] == "Hello"
+    assert urls == ["users/dev/repos?type=owner&per_page=100&sort=updated&page=2"]
