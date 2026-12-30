@@ -1,3 +1,4 @@
+import { StartReview } from "./Coach";
 import { projectBlocks, visualTex } from "./overleaf";
 import { useUnsavedGuard } from "./useUnsavedGuard";
 import { Personal } from "./Personal";
@@ -157,7 +158,14 @@ export function Resume({
   const [draft, edit] = useState(() => initial(profile));
   const [baseline, setBaseline] = useState(draft);
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline);
-  useUnsavedGuard(dirty, "studio");
+  const [latexDirty, setLatexDirty] = useState(false);
+  useUnsavedGuard(dirty || latexDirty, "studio");
+  const canSwitch = () =>
+    !latexDirty ||
+    window.confirm(
+      "Discard the current LaTeX edits and start from your saved profile?",
+    );
+  const [reviewId, reviewAgain] = useState(0);
   const [compare, setCompare] = useState(false);
   const [left, selectLeft] = useState(0);
   const [right, selectRight] = useState(0);
@@ -242,6 +250,7 @@ export function Resume({
           className="connect"
           disabled={versions.length < 2 && !compare}
           onClick={() => {
+            if (!canSwitch()) return;
             selectLeft(versions[1]?.id);
             selectRight(versions[0]?.id);
             setCompare(!compare);
@@ -251,10 +260,43 @@ export function Resume({
           {compare ? "Back to editor" : "Compare versions"}
         </button>
       </div>
+      {!compare && !!version && (
+        <StartReview
+          canSwitch={canSwitch}
+          start={(id) => {
+            edit((current) => ({ ...current, target: id }));
+            reviewAgain((n) => n + 1);
+          }}
+        />
+      )}
+      {!compare && (
+        <div className="targetPicker">
+          {" "}
+          <label>
+            Target application
+            <select
+              value={target ?? ""}
+              onChange={(e) =>
+                canSwitch() &&
+                edit({ ...draft, target: Number(e.target.value) || null })
+              }
+            >
+              <option value="">General resume</option>
+              {board.data?.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.company} · {j.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          {board.error && <p role="alert">{board.error.message}</p>}
+        </div>
+      )}
       {!compare && (
         <Personal
-          key={version + "-" + target}
-          reviewMode={reviewMode}
+          onDirty={setLatexDirty}
+          key={version + "-" + target + "-" + reviewId}
+          reviewMode={reviewId ? "open" : reviewMode}
           transfer={(skills, projects) => {
             if (
               !confirm(
@@ -293,23 +335,6 @@ export function Resume({
           <div className="desk">
             <div className="stack">
               <div className="card stack">
-                <label>
-                  Target application
-                  <select
-                    value={target ?? ""}
-                    onChange={(e) =>
-                      edit({ ...draft, target: Number(e.target.value) || null })
-                    }
-                  >
-                    <option value="">General resume</option>
-                    {board.data?.map((j) => (
-                      <option key={j.id} value={j.id}>
-                        {j.company} · {j.title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {board.error && <p role="alert">{board.error.message}</p>}
                 {target && (
                   <button
                     className="connect"

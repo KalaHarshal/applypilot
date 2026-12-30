@@ -22,7 +22,7 @@ from app.studio import router as studio_router
 from app.tracker import router
 from app.transfer import router as transfer_router
 
-app = FastAPI(title="ApplyPilot", version="0.44.0", docs_url=None, redoc_url=None)
+app = FastAPI(title="ApplyPilot", version="0.44.2", docs_url=None, redoc_url=None)
 app.include_router(access.router)
 app.include_router(router)
 app.include_router(privacy_router)

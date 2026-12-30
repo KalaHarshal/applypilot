@@ -1,0 +1,146 @@
+.startReview,
+.coach {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: clamp(14px, 2vw, 24px);
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.startReview {
+  border-left: 4px solid #f28a50;
+}
+.startReview p {
+  color: var(--muted);
+  margin: 5px 0;
+  line-height: 1.5;
+}
+.startReview fieldset {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  border: 0;
+  padding: 16px 0 0;
+  margin: 0;
+}
+.startReview label,
+.coachPrompt label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.startReview input,
+.startReview textarea,
+.coachPrompt select {
+  width: 100%;
+  min-width: 0;
+}
+.jobPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.coach {
+  background: var(--soft);
+}
+.coachBand,
+.scorePair,
+.gapList {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.coachBand {
+  justify-content: space-between;
+}
+.coach h2 {
+  font: 500 clamp(22px, 2.2vw, 32px) var(--display);
+  margin: 5px 0;
+}
+.coach small {
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+.scorePair {
+  color: var(--muted);
+  font-size: 13px;
+}
+.scorePair b {
+  display: block;
+  font-size: 26px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.scorePair div:last-child b {
+  color: var(--accent);
+}
+.coach progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--accent);
+}
+.gapList {
+  gap: 7px;
+}
+.gapList button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 7px 12px;
+  border-radius: 24px;
+  min-height: 36px;
+}
+.gapList button[aria-pressed="true"],
+.gapList button:hover {
+  background: var(--cool);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.coachPrompt {
+  margin-top: 16px;
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--surface);
+}
+.coachPrompt blockquote {
+  margin: 12px 0 18px;
+  border-left: 3px solid #fa9257;
+  padding-left: 12px;
+  line-height: 1.55;
+}
+.coachPrompt label {
+  margin-bottom: 12px;
+}
+.bulletPreview {
+  background: var(--cool);
+  padding: 14px;
+  border-radius: 10px;
+}
+.coach button,
+.startReview button {
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-width: 600px) {
+  .jobPair {
+    grid-template-columns: 1fr;
+  }
+  .coachPrompt {
+    padding: 12px;
+  }
+}
+
+.targetPicker label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.targetPicker select {
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 220px;
+}

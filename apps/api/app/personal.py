@@ -264,3 +264,47 @@ def archived(target: int, number: int):
                 "Content-Disposition": f'attachment; filename="ApplyPilot-{target}-v{number}.tex"'
             },
         )
+
+
+class EvidenceBullet(InputModel):
+    version: int
+    project: int = Field(ge=0)
+    requirement: str = Field(min_length=1, max_length=500)
+    action: str = Field(min_length=5, max_length=500)
+    outcome: str = Field(default="", max_length=160)
+
+
+@router.put("/coach/{target}")
+def coach(target: int, body: EvidenceBullet):
+    """Only rephrase an explicit example provided for this job and project."""
+    with Session() as db:
+        master, jd = context(db, target, body.version)
+    if (
+        body.project >= len(master.projects)
+        or master.projects[body.project].status != "Completed"
+    ):
+        raise HTTPException(422, "Choose a completed project.")
+    options = next(
+        (
+            row["options"]
+            for row in extract(jd)["items"]
+            if " or ".join(row["options"]) == body.requirement
+        ),
+        None,
+    )
+    if not options:
+        raise HTTPException(
+            422, "Reload the listing and choose a detected requirement."
+        )
+    action = " ".join(body.action.split())
+    outcome = " ".join(body.outcome.split())
+    if len(action) < 5 or not set(options).intersection(skills(action)):
+        raise HTTPException(
+            422, "Mention the technology you used in your example, or skip this gap."
+        )
+    text = action if not outcome else action.rstrip(".!?") + ". " + outcome
+    project = Project(name=master.projects[body.project].name, contribution=text)
+    result = rewrite(project, 0, jd)
+    if not set(options).intersection(skills(result["proposed"])):
+        result.update(proposed=text, method="Keep original")
+    return result

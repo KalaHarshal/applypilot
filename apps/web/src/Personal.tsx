@@ -1,7 +1,8 @@
+import { Coach } from "./Coach";
 import { projectBlocks } from "./overleaf";
 import { ProjectPlan, type PlanRow } from "./ProjectPlan";
 import { Preflight } from "./Preflight";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { api, type Profile } from "./profile";
 import { useBoard } from "./tracker/data";
@@ -33,12 +34,14 @@ type Advice = {
   }[];
 };
 export function Personal({
+  onDirty,
   reviewMode,
   transfer,
   profile,
   version,
   target,
 }: {
+  onDirty: (edited: boolean) => void;
   reviewMode?: string;
   transfer: (skills: string, projects: string) => void;
   profile: Profile;
@@ -74,6 +77,13 @@ export function Personal({
       include: !p.status || p.status === "Completed",
     })),
   );
+  const [baseline] = useState(() => ({
+    version,
+    groups: master,
+    projects: draft
+      .filter((p) => p.include)
+      .map(({ name, stack, contribution }) => ({ name, stack, contribution })),
+  }));
   const [shortlist, setShortlist] = useState<number[]>([]);
   const [previous, remember] = useState<{
     before: typeof draft;
@@ -102,7 +112,12 @@ export function Personal({
       const { name, stack, contribution } = draft[i];
       return { name, stack, contribution };
     });
-  const copy = { version, projects, groups: output };
+  const copy = { version, groups: output, projects };
+  const dirty = JSON.stringify(copy) !== JSON.stringify(baseline);
+  useEffect(() => {
+    onDirty(dirty);
+    return () => onDirty(false);
+  }, [dirty, onDirty]);
   const ready =
     approved &&
     (!target || !!advice) &&
@@ -178,11 +193,30 @@ export function Personal({
             >
               {advice && (
                 <>
+                  {target && (
+                    <Coach
+                      target={target}
+                      baseline={baseline}
+                      items={advice.items}
+                      copy={copy}
+                      draft={draft}
+                      ai={advice.ai}
+                      change={(index, contribution) => {
+                        update((current) =>
+                          current.map((p, i) =>
+                            i === index ? { ...p, contribution } : p,
+                          ),
+                        );
+                        approve(false);
+                        remember(undefined);
+                      }}
+                    />
+                  )}
                   <h3>
                     {advice.score == null
                       ? "Unscored"
                       : advice.score + "% skill coverage"}{" "}
-                    · job requirements
+                    · saved profile
                   </h3>
                   <p>
                     Approved resume tags · {percent(advice.resume_score)}.
@@ -207,7 +241,7 @@ export function Personal({
                       <details key={i}>
                         <summary>
                           {x.resume.length || x.profile.length
-                            ? "✓ Matched"
+                            ? "✓ In profile"
                             : "Missing"}{" "}
                           · {x.options.join(" or ")} · {x.group}
                         </summary>

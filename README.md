@@ -1,6 +1,18 @@
-# ApplyPilot · M44
+# ApplyPilot · M44.2
 
-Dashboard 0.44.0 · Chrome assistant 0.11.1 · Database revision 0011
+Dashboard 0.44.2 · Chrome assistant 0.11.1 · Database revision 0011
+
+## M44.2 · Guided résumé tailoring
+
+Update the app and API together using the Windows upgrade instructions below. The database and Chrome assistant 0.11.1 stay compatible.
+
+1. In My profile, import your résumé, confirm your project details and save. Make sure completed projects have their correct status.
+2. In Resume Studio choose Paste a job description. Supply the title, employer and description. Save role and analyze creates a Saved application or opens an identical existing posting. You can also open a saved application from the selector or Chrome. Expand Review LaTeX resume if collapsed.
+3. Compare skill coverage in the original and current copy. The coach checks recognized job requirements against skills, education, employment, certificates and project text. It uses a weighted keyword match. Formatting, eligibility and interview chances are separate questions. The visual editor stays separate until you transfer your reviewed sections.
+4. Select a gap only if you have relevant experience. Pick a completed project included in your draft. Describe your contribution, name the skill and optionally add a verified result. Choose Draft a bullet. The local fallback rephrases conservatively. With an Ollama model configured, your supplied example, project name and relevant skill names go to that model. Review accuracy yourself.
+5. Confirm to append the proposed line to this copy, or skip. You can undo the last coach edit while the project text is unchanged. Review every change, confirm the claims, then save the job copy or download the LaTeX. Changes are temporary until saved or exported. Your profile stays untouched.
+
+Developer check: run `python tests/check_coach.py` only on a disposable seeded demo. The test saves a fictional job and checks the downloaded LaTeX, changes to coverage and protection of the master profile.
 
 ## M44.1 · Chrome maintenance update
 
@@ -513,6 +525,18 @@ Open **Applications** in the sidebar. Choose **Add job**, enter a role and emplo
 6. Use Revoke access from the dashboard before changing workspaces or removing the extension. Change workspace in the extension forgets the local credential. One browser per workspace is paired at a time. The scoped token expires in 90 days. A path change to an unpacked extension may require pairing again.
 
 Pairing defaults to capture only. Optional autofill access is described above. The ordinary dashboard is still a single-user local application without a login. Keep the database, exports, job descriptions and notes private. The worker heartbeat is separate from the Chrome extension service worker.
+
+## M44.2 · Guided résumé tailoring
+
+Update the app and API together using the Windows upgrade instructions below. The database and Chrome assistant 0.11.1 stay compatible.
+
+1. In My profile, import your résumé, confirm your project details and save. Make sure completed projects have their correct status.
+2. In Resume Studio choose Paste a job description. Supply the title, employer and description. Save role and analyze creates a Saved application or opens an identical existing posting. You can also open a saved application from the selector or Chrome. Expand Review LaTeX resume if collapsed.
+3. Compare skill coverage in the original and current copy. The coach checks recognized job requirements against skills, education, employment, certificates and project text. It uses a weighted keyword match. Formatting, eligibility and interview chances are separate questions. The visual editor stays separate until you transfer your reviewed sections.
+4. Select a gap only if you have relevant experience. Pick a completed project included in your draft. Describe your contribution, name the skill and optionally add a verified result. Choose Draft a bullet. The local fallback rephrases conservatively. With an Ollama model configured, your supplied example, project name and relevant skill names go to that model. Review accuracy yourself.
+5. Confirm to append the proposed line to this copy, or skip. You can undo the last coach edit while the project text is unchanged. Review every change, confirm the claims, then save the job copy or download the LaTeX. Changes are temporary until saved or exported. Your profile stays untouched.
+
+Developer check: run `python tests/check_coach.py` only on a disposable seeded demo. The test saves a fictional job and checks the downloaded LaTeX, changes to coverage and protection of the master profile.
 
 ## M44.1 · Chrome maintenance update
 

@@ -72,6 +72,7 @@ jobs:
           python tests/check_next.py
           python tests/check_twenty.py
           python tests/check_audit.py
+          python tests/check_coach.py
           python tools/workspace.py backup "$RUNNER_TEMP/pilot.dump"
           python tools/workspace.py restore "$RUNNER_TEMP/pilot.dump" --database recovery_ci
 
