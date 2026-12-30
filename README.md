@@ -1,21 +1,51 @@
+<div align="center">
+
 # ApplyPilot
 
-[Try the public demo](https://applypilot-two-iota.vercel.app) · [Resume Studio](https://applypilot-two-iota.vercel.app/#resume) · [Setup and upgrade notes](RELEASES.md)
+**A local-first job tracker that keeps each posting, tailored résumé and follow-up together.**
 
-ApplyPilot keeps a job posting, the résumé tailored to it and the next follow-up together. The full workspace runs locally with Docker. The public demo runs entirely in the browser with fictional applications.
+[Live demo](https://applypilot-two-iota.vercel.app) · [Resume Studio](https://applypilot-two-iota.vercel.app/#resume) · [Architecture](#architecture) · [Quick start](#quick-start)
 
-## Try it in two minutes
+</div>
 
-1. Open the demo and choose **Add job**. Paste a sample description such as “Build a React dashboard with TypeScript and Jest.”
-2. Save the job, change its stage and add a follow-up. Reload to see the saved application.
-3. Choose **Tailor in Resume Studio**. Compare the sample skills with the posting, edit the project evidence and download the LaTeX draft.
-4. Choose **Reset demo** to restore the sample board.
+## From posting to interview
 
-The demo checks exact terms from a small skills list. Its percentage measures keyword coverage. It cannot predict hiring outcomes. Use fictional details on shared devices. The board persists in local storage and draft edits last until you leave the page.
+| Step | What you can do |
+| --- | --- |
+| **Capture** | Paste a job description or use the Chrome extension to capture a posting. Review the details before saving. |
+| **Tailor** | Compare required skills with your profile, select relevant GitHub projects and edit a résumé copy while keeping the master intact. |
+| **Apply** | Export LaTeX or compile a PDF locally. Preview autofill suggestions and choose what goes into the form. |
+| **Follow up** | Move applications across the Kanban board, record notes and schedule reminders. |
 
-## Run the full workspace
+> **Try the [public demo](https://applypilot-two-iota.vercel.app).** Open the **Orbit Labs** card and choose **Tailor in Resume Studio**. The sample draft covers three of four recognized skills. Add `Jest` to the fictional draft to see how keyword coverage changes, then download the LaTeX file.
 
-Use Node.js 24 and Docker with Compose. For a fresh installation, run these commands from a terminal.
+## Architecture
+
+The [web app](apps/web/src) and [Chrome extension](apps/extension) share one local [FastAPI service](apps/api). A separate [worker](apps/api/app/worker.py) syncs job feeds and sends scheduled reminders, even when the dashboard is closed.
+
+```mermaid
+flowchart TB
+    subgraph workspace["Personal workspace · Docker"]
+        direction TB
+        api["FastAPI"]
+        db[("PostgreSQL")]
+        worker["Background worker"]
+        pdf["LaTeX renderer"]
+        api <--> db
+        worker <--> db
+        api -. Optional PDF export .-> pdf
+    end
+    web["React + TypeScript"] <-->|HTTP| api
+    ext["Chrome extension"] <-->|Paired requests| api
+    feeds["Job feeds"] --> worker
+    worker -. Email reminders .-> mail["SMTP"]
+```
+
+**The public demo runs separately.** Vercel serves a [static build](apps/web/src/portfolio.tsx) with fictional jobs. Board changes stay in browser storage, and résumé edits last until you leave the page. The demo measures keyword coverage and has no connection to your personal database.
+
+## Quick start
+
+For a fresh installation, start Docker with Compose and install Node.js 24. If you already use ApplyPilot, follow the [backup and upgrade guide](RELEASES.md) first.
 
 ```sh
 git clone https://github.com/KalaHarshal/applypilot.git
@@ -24,23 +54,34 @@ npm run setup
 npm run doctor
 ```
 
-Open [the local dashboard](http://127.0.0.1:3000). Setup generates a private database password and access key in `.env`. Enter the value of `PILOT_ACCESS_KEY` when prompted. Keep this file private. For an existing workspace, [back up and follow the upgrade instructions](RELEASES.md) before rebuilding.
+Open [127.0.0.1:3000](http://127.0.0.1:3000) and enter the `PILOT_ACCESS_KEY` generated in `.env`. Keep this file private.
 
-- **Browser assistant** — Load [apps/extension](apps/extension) as an unpacked extension in Chrome developer mode. Pair from Applications → Chrome extension and choose which permissions to enable. Review captured details and form changes before submitting.
-- **Résumé workflow** — Import a profile, choose projects, review changes against the master and export a tailored copy. Run `npm run full` for the optional local LaTeX renderer.
-- **Daily work** — Track applications, plan follow-ups and review activity. Use `npm run backup` for a database dump and `npm run stop` to stop the services.
+<details>
+<summary><strong>Pair the Chrome extension</strong></summary>
 
-## Architecture
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Choose **Load unpacked** and select the [apps/extension](apps/extension) folder.
+3. In ApplyPilot, open **Applications → Chrome extension**. Select permissions and generate a pairing code.
+4. Enter the code in the extension. Review any suggested field changes before submitting a form.
 
-| Component | Responsibility |
+</details>
+
+<details>
+<summary><strong>Run the PDF renderer, back up data or stop services</strong></summary>
+
+| Command | Action |
 | --- | --- |
-| [React and TypeScript](apps/web/src) | Dashboard, Kanban board, profile and résumé editing |
-| [FastAPI and PostgreSQL](apps/api) | Workspace API, migrations and persistent application records |
-| [Worker](apps/api/app/worker.py) | Background processing in the local Docker stack |
-| [Chrome assistant](apps/extension) | User-initiated capture and form assistance |
-| [Portfolio entry](apps/web/src/portfolio.tsx) | Reuses the board and LaTeX exporter with browser-local sample data |
+| `npm run full` | Start the workspace with the isolated LaTeX renderer |
+| `npm run backup` | Create a PostgreSQL backup |
+| `npm run stop` | Stop the local services |
+| `npm start` | Restart the standard workspace |
 
-## Development
+</details>
+
+<details>
+<summary><strong>Development, tests and deployment</strong></summary>
+
+Run these commands from the repository root.
 
 ```sh
 npm --prefix apps/web ci
@@ -50,8 +91,13 @@ npm --prefix apps/web run build
 node --test tests/extension.mjs tests/password.mjs
 ```
 
-Run `npm --prefix apps/web run build:demo` to generate the static demo in `apps/web/dist`. The repository-root [Vercel configuration](vercel.json) selects this build. It requires no environment secrets. The personal API, worker, extension pairing and PDF renderer stay local.
+The [CI workflow](.github/workflows/checks.yml) also exercises the API and database. For the portfolio version, run `npm --prefix apps/web run build:demo`. The [Vercel configuration](vercel.json) uses this build and serves `apps/web/dist` without workspace credentials.
 
-## History
+</details>
 
-The original project was distributed as ZIP releases. The first four code commits import M44, M44.1, M44.2 and M45 in order, omitting old screenshots and personal identifiers. Commit dates reflect the import. Later commits cover the portfolio build, regression tests and documentation.
+<details>
+<summary><strong>Release history</strong></summary>
+
+The first four code commits import the original M44, M44.1, M44.2 and M45 ZIP releases in order, excluding old screenshots and personal identifiers. The commit dates reflect when the releases were imported. See the [release notes](RELEASES.md) for changes and migration instructions.
+
+</details>
