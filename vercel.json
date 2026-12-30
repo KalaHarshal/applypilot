@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "installCommand": "npm --prefix apps/web ci",
+  "installCommand": "npm ci --omit=dev && npm --prefix apps/web ci",
   "buildCommand": "npm --prefix apps/web run build:workspace",
   "outputDirectory": "apps/web/dist",
   "headers": [
