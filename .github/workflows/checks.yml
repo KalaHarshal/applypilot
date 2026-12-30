@@ -52,6 +52,7 @@ jobs:
           python -m playwright install --with-deps chromium
           python tests/check_forms.py
           python tests/check_reader.py
+          python tests/check_panel.py
       - name: Compose smoke test
         run: |
           docker compose config -q

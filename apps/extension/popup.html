@@ -33,13 +33,24 @@
       <span id="connection">Checking workspace…</span
       ><button type="button" id="retry">Retry</button>
     </div>
+    <aside id="permissionHelp" hidden>
+      <p id="permissionSummary"></p>
+      <a
+        href="http://127.0.0.1:3000/#applications/connect"
+        target="_blank"
+        rel="noopener"
+        >Open pairing settings ↗</a
+      >
+    </aside>
     <p id="message" role="status"></p>
     <form id="pair" hidden>
       <label
         >Pairing code<input
           name="code"
           required
-          maxlength="12"
+          maxlength="32"
+          autocapitalize="none"
+          spellcheck="false"
           autocomplete="off"
       /></label>
       <p>
@@ -68,7 +79,6 @@
       <button id="scan">Preview fields</button>
       <p id="site"></p>
       <p id="embed" hidden></p>
-      \n
       <p id="manual" role="status"></p>
       <details id="report" hidden open>
         <summary>Required fields to review</summary>
@@ -93,6 +103,10 @@
         </p>
         <button id="attach">Review and attach PDF</button>
       </section>
+      <div id="selection" hidden>
+        <strong id="selectedCount" aria-live="polite"></strong>
+        <button type="button" id="clearSelection">Clear selection</button>
+      </div>
       <div id="choices"></div>
       <button id="apply" hidden>Fill selected</button
       ><button id="undo">Undo on this page</button>

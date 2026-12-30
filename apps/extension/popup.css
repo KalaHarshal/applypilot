@@ -387,3 +387,36 @@ textarea {
     box-shadow: 0 0 0 5px #111b2d;
   }
 }
+#permissionHelp {
+  padding: 10px 12px;
+  background: #fff0d5;
+  color: #593810;
+  border-left: 3px solid #e48239;
+  margin: 10px 0;
+}
+#permissionHelp p {
+  margin: 0 0 5px;
+}
+#permissionHelp a {
+  color: #204293;
+  font-weight: 700;
+}
+#selection:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+#selectedCount {
+  font-size: 13px;
+  letter-spacing: normal;
+}
+#clearSelection {
+  width: auto;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  font-size: 12px;
+}

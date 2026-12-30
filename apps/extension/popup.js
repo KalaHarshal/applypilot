@@ -2,6 +2,8 @@ import { extract } from "./extract.js";
 const pair = document.querySelector("#pair"),
   capture = document.querySelector("#capture"),
   message = document.querySelector("#message");
+let refreshTimer,
+  edited = false;
 let currentPage = "",
   currentKey = "",
   loadId = 0;
@@ -25,6 +27,8 @@ function display(result) {
   return truncated ? " Some data was shortened." : "";
 }
 async function loadJob(force = false) {
+  clearTimeout(refreshTimer);
+  edited = false;
   const id = ++loadId;
   clearPreview();
   resetMatch();
@@ -47,6 +51,7 @@ async function loadJob(force = false) {
     !force &&
     (pinned || !tab.url || !saved._page || saved._page === tab.url)
   ) {
+    edited = !pinned;
     display(saved);
     get("hint").textContent = pinned
       ? "Pinned across tabs. Unpin to return to this tab’s draft."
@@ -70,11 +75,15 @@ async function loadJob(force = false) {
         "Click the extension icon on this tab to grant access, then read again or paste the description.";
   }
 }
-async function show() {
+async function show(notice = "") {
   const { token } = await chrome.storage.local.get("token");
   document.querySelector("nav").hidden = !token;
   pair.hidden = Boolean(token);
   switchTab(false);
+  message.textContent = notice;
+  get("permissionHelp").hidden = Boolean(token);
+  get("permissionSummary").textContent =
+    "Generate a one-time code for this browser.";
   capture.hidden = !token;
   get("connection").textContent = token
     ? "Checking workspace…"
@@ -94,8 +103,19 @@ async function show() {
       data: {},
     });
     if (status.error) {
-      if (!(await chrome.storage.local.get("token")).token) return show();
+      if (!(await chrome.storage.local.get("token")).token)
+        return show(status.error);
       throw Error(status.error);
+    }
+    const missing = [];
+    if (status.matching === false) missing.push("skill matching");
+    if (status.autofill === false) missing.push("profile autofill");
+    if (missing.length) {
+      get("permissionSummary").textContent =
+        "To enable " +
+        missing.join(" and ") +
+        ", select these permissions, generate a new code and use Change workspace.";
+      get("permissionHelp").hidden = false;
     }
     get("connection").textContent =
       "Connected · " +
@@ -112,6 +132,15 @@ async function show() {
 for (const form of [pair, capture])
   form.onsubmit = async (event) => {
     event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    if (form === pair) {
+      data.code = data.code.replace(/\s+/g, "").toLowerCase();
+      if (!/^[a-f0-9]{12}$/.test(data.code)) {
+        message.textContent =
+          "Enter the 12-character code from pairing settings.";
+        return;
+      }
+    }
     const context = loadId;
     const button = event.submitter || form.querySelector("button");
     button.disabled = true;
@@ -119,11 +148,12 @@ for (const form of [pair, capture])
     try {
       const result = await chrome.runtime.sendMessage({
         type: form.id,
-        data: Object.fromEntries(new FormData(form)),
+        data,
       });
       if (result.error) {
-        message.textContent = result.error;
-        if (!(await chrome.storage.local.get("token")).token) await show();
+        if (form !== pair && !(await chrome.storage.local.get("token")).token)
+          await show(result.error);
+        else message.textContent = result.error;
         return;
       }
       if (form === capture && context !== loadId) return;
@@ -220,6 +250,7 @@ function clearPreview() {
   get("report").hidden = true;
   get("reportRows").replaceChildren();
   get("site").textContent = "";
+  get("selection").hidden = true;
   get("choices").replaceChildren();
   get("apply").hidden = true;
 }
@@ -273,6 +304,23 @@ function listen(id, task) {
     }
   };
 }
+function updateSelection() {
+  const fields = preview?.fields ?? [];
+  const selected = fields.filter((f) => f.check.checked).length;
+  const available = fields.filter((f) => !f.check.disabled).length;
+  get("selection").hidden = !fields.length;
+  get("selectedCount").textContent =
+    selected + " of " + available + " available fields selected";
+  get("apply").textContent = selected
+    ? "Fill selected (" + selected + ")"
+    : "Fill selected";
+  get("apply").hidden = !selected;
+}
+get("choices").addEventListener("input", updateSelection);
+get("clearSelection").onclick = () => {
+  for (const field of preview?.fields ?? []) field.check.checked = false;
+  updateSelection();
+};
 listen("scan", async () => {
   clearPreview();
   const context = loadId;
@@ -410,7 +458,7 @@ listen("scan", async () => {
       get("choices").append(editor, length);
     }
   }
-  get("apply").hidden = !result.fields.length;
+  updateSelection();
 });
 listen("attach", async () => {
   const active = preview;
@@ -592,6 +640,8 @@ get("check").onclick = async () => {
 };
 
 capture.addEventListener("input", () => {
+  edited = true;
+  clearTimeout(refreshTimer);
   // An in-flight extraction must never replace a manual edit.
   ++loadId;
   resetMatch();
@@ -618,7 +668,7 @@ get("pin").onclick = async () => {
   }
   await loadJob();
 };
-get("retry").onclick = show;
+get("retry").onclick = () => show();
 if (location.search === "?toolbar") {
   document.body.classList.add("popup");
   if (chrome.sidePanel?.open)
@@ -643,14 +693,30 @@ chrome.tabs.onActivated.addListener(async ({ windowId }) => {
   await loadJob();
 });
 chrome.tabs.onUpdated.addListener((id, change, tab) => {
-  if (tab.active && (change.status === "loading" || change.url)) {
-    clearPreview();
-    if (currentKey === "job:" + id) {
-      ++loadId;
-      resetMatch();
-      get("hint").textContent =
-        "Page changed. This is your previous job. Read this page to replace it.";
-    }
+  if (!tab.active || !pair.hidden || !(change.url || change.status)) return;
+  if (currentKey !== "job:" + id && currentKey !== "pinned") return;
+  if (change.status === "loading" || change.url) clearPreview();
+  if (currentKey === "pinned") return;
+  clearTimeout(refreshTimer);
+  if (change.status === "loading" || change.url) {
+    if (!edited && get("fill").hidden) capture.reset();
+    ++loadId;
+    resetMatch();
+    get("hint").textContent = edited
+      ? "Page changed. Your edited draft is intact. Use Read this page to replace it."
+      : "Page changed. Checking the new listing…";
   }
+  // Do not interrupt a form session or discard a manually edited job.
+  if (edited || !get("fill").hidden) {
+    if (!edited)
+      get("hint").textContent =
+        "Page changed. Use Read this page to refresh the listing.";
+    return;
+  }
+  if (!change.url && change.status !== "complete") return;
+  const generation = loadId;
+  refreshTimer = setTimeout(() => {
+    if (generation === loadId && !edited && get("fill").hidden) loadJob();
+  }, 500);
 });
 show();

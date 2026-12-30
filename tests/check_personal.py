@@ -2,7 +2,7 @@
 
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import json, urllib.request as u, os
+import os
 
 base = "http://127.0.0.1:3000"
 api = base + "/api/v1/"
@@ -63,31 +63,28 @@ Databases: PostgreSQL""")
     assert data["profile"]["projects"][0]["challenge"] == "Private project notes"
     h = {"origin": base, "x-applypilot": "1"}
     code = p.request.put(
-        api + "connection?action=generate&matching=true", data={}, headers=h
+        api + "connection?action=generate&matching=true&autofill=true", data={}, headers=h
     ).json()["code"]
-    ext = {"origin": "chrome-extension://" + "a" * 32}
+    # Chromium serves this fixture on localhost. Simulate the extension origin
+    # and message bridge, leaving worker fetch, authentication and API real.
+    def forward(route):
+        response = route.fetch(headers={**route.request.headers,
+                                        "origin": "chrome-extension://" + "a" * 32})
+        route.fulfill(response=response)
 
-    def send(message):
-        r = u.build_opener(u.ProxyHandler({})).open(
-            u.Request(
-                api + "extension/" + message["type"],
-                headers={**ext, "Content-Type": "application/json"},
-                data=json.dumps(message["data"]).encode(),
-            ),
-            timeout=5,
-        )
-        result = json.load(r)
-        if "token" in result:
-            ext["authorization"] = "Bearer " + result["token"]
-            return {"paired": True}
-        return result
-
-    p.expose_function("send", send)
-    p.add_init_script("""const state={}; const tab={id:1}; window.activate=async id=>{tab.id=id;await window.onTab({windowId:1})};
- Object.assign(window.chrome ||= {},{
- runtime:{sendMessage:async v=>{const r=await window.send(v);if(r.paired)window.paired=true;return r}},
- storage:{local:{get:async()=>({token:window.paired})},session:{get:async()=>state,set:async v=>Object.assign(state,v),remove:async key=>delete state[key]}},
- windows:{getCurrent:async()=>({id:1})},tabs:{onActivated:{addListener:f=>window.onTab=f},onUpdated:{addListener:()=>{}},query:async()=>[tab],create:({url})=>window.destination=url},
+    p.route(api + "extension/**", forward)
+    p.add_init_script("""let listener; const tab={id:1};
+    const store=()=>{const state={}; return {
+      setAccessLevel:()=>{},get:async()=>({...state}),set:async v=>Object.assign(state,v),
+      remove:async key=>delete state[key],clear:async()=>Object.keys(state).forEach(k=>delete state[k])
+    }};
+    window.activate=async id=>{tab.id=id;await window.onTab({windowId:1})};
+    Object.assign(window.chrome ||= {},{
+      runtime:{getURL:s=>location.origin+"/extension/"+s,
+        onMessage:{addListener:f=>listener=f},
+        sendMessage:m=>new Promise(resolve=>listener(m,{url:location.href},resolve))},
+      storage:{local:store(),session:store()},
+ windows:{getCurrent:async()=>({id:1})},tabs:{onActivated:{addListener:f=>window.onTab=f},onUpdated:{addListener:()=>{}},query:async()=>[tab],create:({url})=>window.openedUrl=url},
  scripting:{executeScript:async({func,args})=>[{result:await window.frames[0].eval("("+func.toString()+")")(...(args||[]))}]}})""")
 
     def serve(route):
@@ -100,8 +97,9 @@ Databases: PostgreSQL""")
         content_type="text/html", body="""<main><h1>Software Engineer Intern</h1>
         <div class="company-name">Example Studio</div><aside>Other roles</aside>
         <article id="job-details">Required: React, TypeScript, Node.js, PostgreSQL and AWS. Docker preferred.
-        Stipend ₹20,000 per month</article></main>"""))
+        Stipend ₹20,000 per month</article><label>Full name<input required></label></main>"""))
     p.goto(base + "/extension/popup.html")
+    p.add_script_tag(url=base + "/extension/worker.js")
     p.evaluate("""() => {
         const frame = document.createElement('iframe');
         frame.src = '/sample-job.html';
@@ -123,6 +121,19 @@ Databases: PostgreSQL""")
     p.get_by_text("Unpin job", exact=True).wait_for()
     p.evaluate("activate(2)")
     assert f.input_value() == "Software Engineering Intern"
+    p.locator("#assist").click()
+    p.locator("#scan").click()
+    p.locator("#apply").wait_for()
+    field = p.frame_locator("iframe").get_by_label("Full name")
+    assert field.input_value() == ""
+    p.once("dialog", lambda d: d.accept())
+    p.locator("#apply").click()
+    p.get_by_text("Filled 1 of 1", exact=False).wait_for()
+    assert field.input_value() == data["profile"]["name"]
+    p.locator("#undo").click()
+    p.get_by_text("Restored 1 fields", exact=False).wait_for()
+    assert field.input_value() == ""
+    p.locator("#job").click()
     p.locator("#check").click()
     p.locator("#tailor").wait_for()
     assert (
@@ -131,8 +142,8 @@ Databases: PostgreSQL""")
     )
 
     p.locator("#tailor").click()
-    p.wait_for_function("!!window.destination")
-    p.goto(p.evaluate("window.destination"))
+    p.wait_for_function("!!window.openedUrl")
+    p.goto(p.evaluate("window.openedUrl"))
     p.set_viewport_size(dict(width=1440, height=980))
     p.get_by_text("Prioritize relevant skills and projects").click()
     assert p.locator(".personalProject").first.inner_text().startswith("Example Chat")
@@ -206,5 +217,5 @@ Databases: PostgreSQL""")
     assert p.request.get(api + "profile").status == 401
     assert not errors, errors
     print(
-        "Passed import, academics, project notes, pair, per-tab restore, pin, check, job capture, tailoring, confirmation, private field exclusion"
+        "Passed import, academics, project notes, pair, per-tab restore, pin, worker autofill, undo, check, job capture, tailoring, confirmation, private field exclusion"
     )

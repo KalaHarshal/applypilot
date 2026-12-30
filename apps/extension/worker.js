@@ -1,5 +1,29 @@
 const endpoint = "http://127.0.0.1:3000/api/v1/extension/";
 chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
+function validReply(type, result) {
+  switch (type) {
+    case "pair":
+      return typeof result.token === "string" && !!result.token;
+    case "fields":
+      return (
+        !!result.values &&
+        typeof result.values === "object" &&
+        !Array.isArray(result.values)
+      );
+    case "status":
+      return (
+        typeof result.mode === "string" &&
+        typeof result.autofill === "boolean" &&
+        typeof result.matching === "boolean"
+      );
+    case "capture":
+      return Number.isInteger(result.id);
+    case "check":
+      return Object.hasOwn(result, "score");
+    default:
+      return false;
+  }
+}
 async function execute({ type, data }) {
   if (!["pair", "capture", "fields", "check", "status"].includes(type))
     throw Error("Unknown operation");
@@ -21,7 +45,7 @@ async function execute({ type, data }) {
   if (
     !result ||
     typeof result !== "object" ||
-    (type === "pair" && response.ok && !result.token)
+    (response.ok && !validReply(type, result))
   )
     throw Error(
       "HTTP " +
@@ -29,18 +53,31 @@ async function execute({ type, data }) {
         " · Unexpected response from port 3000. Run npm run doctor and check that ApplyPilot owns this port.",
     );
   if (!response.ok) {
-    if (response.status === 401) {
+    if (
+      response.status === 401 &&
+      type !== "pair" &&
+      (await chrome.storage.local.get("token")).token ===
+        headers.Authorization.slice(7)
+    ) {
       await chrome.storage.local.remove("token");
       await chrome.storage.session?.clear();
     }
     throw Error(
       Array.isArray(result.detail)
-        ? result.detail.map((d) => d.loc.at(-1) + " — " + d.msg).join(", ")
+        ? result.detail
+            .map(
+              (d) =>
+                (d?.loc?.at?.(-1) || "Request") +
+                " — " +
+                (d?.msg || "Check the supplied details."),
+            )
+            .join(", ")
         : result.detail ||
             "HTTP " + response.status + " · Update the local app and retry.",
     );
   }
   if (type === "pair") {
+    await chrome.storage.session?.clear();
     await chrome.storage.local.set({ token: result.token });
     return { paired: true };
   }

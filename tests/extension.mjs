@@ -7,6 +7,7 @@ test("only the popup can write, and the bearer token stays inside the worker", a
   const state = {};
   let dispatch;
   let revoked = false;
+  let override;
   const root = "chrome-extension://" + "a".repeat(32) + "/";
   const chrome = {
     storage: {
@@ -23,8 +24,10 @@ test("only the popup can write, and the bearer token stays inside the worker", a
     },
   };
   const fetch = async (url, options) => {
+    if (override) return override();
     assert.equal(options.method, "POST");
-    if (url.endsWith("/status")) return new Response("Bad gateway", {status:502});
+    if (url.endsWith("/status"))
+      return new Response("Bad gateway", { status: 502 });
     if (url.endsWith("/fields")) {
       assert.equal(options.headers.Authorization, "Bearer secret");
       return Response.json({ values: { name: "Maya" } });
@@ -43,7 +46,7 @@ test("only the popup can write, and the bearer token stays inside the worker", a
     ),
     { chrome, fetch, AbortSignal },
   );
-  const send = (type, page="popup.html") =>
+  const send = (type, page = "popup.html") =>
     new Promise((resolve) =>
       dispatch({ type, data: {} }, { url: root + page }, resolve),
     );
@@ -58,6 +61,18 @@ test("only the popup can write, and the bearer token stays inside the worker", a
   assert.equal((await send("fields")).values.name, "Maya");
   assert.equal((await send("capture")).id, 1);
   assert.match((await send("status")).error, /HTTP 502.*doctor/);
+  override = () => Response.json({ ok: true });
+  for (const type of ["status", "capture", "check", "fields", "pair"]) {
+    assert.match((await send(type)).error, /Unexpected response/);
+  }
+  override = () => {
+    throw Object.assign(new Error(), { name: "TimeoutError" });
+  };
+  assert.match((await send("status")).error, /doctor/);
+  override = () => Response.json({ detail: "Expired code" }, { status: 401 });
+  assert.equal((await send("pair")).error, "Expired code");
+  assert.equal(state.token, "secret");
+  override = undefined;
   revoked = true;
   assert.equal((await send("capture")).error, "Revoked");
   assert.equal(state.token, undefined);

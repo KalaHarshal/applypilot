@@ -1,6 +1,15 @@
 # ApplyPilot · M44
 
-Dashboard 0.44.0 · Chrome assistant 0.11.0 · Database revision 0011
+Dashboard 0.44.0 · Chrome assistant 0.11.1 · Database revision 0011
+
+## M44.1 · Chrome maintenance update
+
+Already on M44? Update just the extension. Keep the running dashboard and database. Replace the files in the unpacked extension folder, click Reload in chrome://extensions and reopen the panel. Keep your existing pairing if the workspace and permissions are correct. If you switch extension folders, disable the old copy and pair the new one.
+
+- A failed code stays visible with instructions. The reader accepts copied codes with spaces and mixed case. The pairing link takes you to the permission choices. Only enter a one-time code in the extension.
+- In the open Job match panel, switching listings in the same tab refreshes an untouched draft when Chrome reports a URL change. A pinned job or edited draft stays in place. If a site swaps content without changing the URL, use Read this page after loading.
+- Autofill shows the selected count. Clear selection lets you choose fields individually. Preview again after navigation. Use Keep open in side panel for multi-step forms. Review every change and submit manually.
+- For local checks run `node --test tests/*.mjs` and, with Playwright and Chromium installed, `python tests/check_panel.py`, `python tests/check_reader.py` and `python tests/check_forms.py`. The panel fixture simulates Chrome events and server responses. The personal integration test runs the worker and calls the local API with a simulated Chrome origin. Run that test only on a disposable blank personal database.
 
 ## Windows quick start
 
@@ -38,9 +47,9 @@ M41 users can keep the existing database at revision 0011. Use the upgrade steps
 
 The overview links straight to each board column. Saved includes Preparing and Applied includes Assessment. The header theme button overrides your system theme locally. The bottom menu on narrow screens opens the rest of the workspace.
 
-### Connect Chrome 0.11.0
+### Connect Chrome 0.11.1
 
-1. Visit chrome://extensions and enable Developer mode. Replace the contents of your current unpacked folder with apps/extension and click Reload, or disable the old copy and use Load unpacked on the new apps/extension folder. Confirm version 0.11.0. Pin the toolbar icon.
+1. Visit chrome://extensions and enable Developer mode. Replace the contents of your current unpacked folder with apps/extension and click Reload, or disable the old copy and use Load unpacked on the new apps/extension folder. Confirm version 0.11.1. Pin the toolbar icon.
 2. Open Applications → Chrome extension. Enable matching and autofill as needed before generating a new code. The default allows saving jobs only. Enable additional permissions only for fields you want to use.
 3. On the job tab, click the toolbar icon and enter the code. Use Change workspace to replace an older pairing. Use Keep open in side panel for a persistent view. If Chrome blocks access after changing tabs, click the toolbar icon on the new tab.
 4. Paste the sample URLs into the address bar to open them directly. Try [the sample job](http://127.0.0.1:3000/sample-job.html). Review the extracted text, run the match and pin the job before moving to [the sample form](http://127.0.0.1:3000/sample-form.html). Use Autofill → Preview fields. Confirm only the intended fields and try Undo. Preview again on each new form step. ApplyPilot never clicks Submit.
@@ -504,6 +513,15 @@ Open **Applications** in the sidebar. Choose **Add job**, enter a role and emplo
 6. Use Revoke access from the dashboard before changing workspaces or removing the extension. Change workspace in the extension forgets the local credential. One browser per workspace is paired at a time. The scoped token expires in 90 days. A path change to an unpacked extension may require pairing again.
 
 Pairing defaults to capture only. Optional autofill access is described above. The ordinary dashboard is still a single-user local application without a login. Keep the database, exports, job descriptions and notes private. The worker heartbeat is separate from the Chrome extension service worker.
+
+## M44.1 · Chrome maintenance update
+
+Already on M44? Update just the extension. Keep the running dashboard and database. Replace the files in the unpacked extension folder, click Reload in chrome://extensions and reopen the panel. Keep your existing pairing if the workspace and permissions are correct. If you switch extension folders, disable the old copy and pair the new one.
+
+- A failed code stays visible with instructions. The reader accepts copied codes with spaces and mixed case. The pairing link takes you to the permission choices. Only enter a one-time code in the extension.
+- In the open Job match panel, switching listings in the same tab refreshes an untouched draft when Chrome reports a URL change. A pinned job or edited draft stays in place. If a site swaps content without changing the URL, use Read this page after loading.
+- Autofill shows the selected count. Clear selection lets you choose fields individually. Preview again after navigation. Use Keep open in side panel for multi-step forms. Review every change and submit manually.
+- For local checks run `node --test tests/*.mjs` and, with Playwright and Chromium installed, `python tests/check_panel.py`, `python tests/check_reader.py` and `python tests/check_forms.py`. The panel fixture simulates Chrome events and server responses. The personal integration test runs the worker and calls the local API with a simulated Chrome origin. Run that test only on a disposable blank personal database.
 
 ## Windows quick start
 
