@@ -1,10 +1,18 @@
 {
   "framework": null,
   "installCommand": "npm --prefix apps/web ci",
-  "buildCommand": "npm --prefix apps/web run build:demo",
+  "buildCommand": "npm --prefix apps/web run build:workspace",
   "outputDirectory": "apps/web/dist",
-  "headers": [{"source":"/(.*)","headers":[
-    {"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"},
-    {"key":"Referrer-Policy","value":"no-referrer"}
-  ]}]
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://boards-api.greenhouse.io; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+        },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
+  ]
 }

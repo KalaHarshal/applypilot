@@ -4,11 +4,13 @@
 
 **A local-first job tracker that keeps each posting, tailored résumé and follow-up together.**
 
-[Live demo](https://applypilot-two-iota.vercel.app) · [Resume Studio](https://applypilot-two-iota.vercel.app/#resume) · [Architecture](#architecture) · [Quick start](#quick-start)
+[Open ApplyPilot](https://applypilot-two-iota.vercel.app) · [Resume Studio](https://applypilot-two-iota.vercel.app/#resume) · [Architecture](#architecture) · [Quick start](#quick-start)
 
 </div>
 
 ## From posting to interview
+
+Use the hosted workspace for everyday tracking. The optional Docker edition adds the Chrome extension, PostgreSQL, automated reminders and local PDF generation.
 
 | Step | What you can do |
 | --- | --- |
@@ -17,7 +19,13 @@
 | **Apply** | Export LaTeX or compile a PDF locally. Preview autofill suggestions and choose what goes into the form. |
 | **Follow up** | Move applications across the Kanban board, record notes and schedule reminders. |
 
-> **Try the [public demo](https://applypilot-two-iota.vercel.app).** Open the **Orbit Labs** card and choose **Tailor in Resume Studio**. The sample draft covers three of four recognized skills. Add `Jest` to the fictional draft to see how keyword coverage changes, then download the LaTeX file.
+### Start in your browser
+
+1. [Build your master résumé](https://applypilot-two-iota.vercel.app/#resume) from pasted text or enter sections manually. You can also review public GitHub projects before adding them.
+2. Save a posting with **Add job**, or search a [Greenhouse board](https://applypilot-two-iota.vercel.app/#discover) by its board name. Use **Save & tailor** to compare recognized skills, edit a separate job copy and export LaTeX or print to PDF.
+3. Move applications between stages and export follow-ups to your calendar. Use **Manage data** to download a JSON backup or restore it on another device.
+
+> **Storage** — The hosted app saves jobs and drafts in this browser profile. It has no login or automatic cloud sync. Other people using the same browser profile can access your data. Keep backups private. Clearing site data removes your workspace. The former demo’s sample records are excluded.
 
 ## Architecture
 
@@ -41,11 +49,11 @@ flowchart TB
     worker -. Email reminders .-> mail["SMTP"]
 ```
 
-**The public demo runs separately.** Vercel serves a [static build](apps/web/src/portfolio.tsx) with fictional jobs. Board changes stay in browser storage, and résumé edits last until you leave the page. The demo measures keyword coverage and has no connection to your personal database.
+**Hosted workspace** — Vercel serves the [React app](apps/web/src/public/main.tsx). It communicates directly with Greenhouse or GitHub when you request a board or public repository list. Matching and résumé exports run in your browser. The skill percentage measures recognized terms and does not predict hiring decisions.
 
 ## Quick start
 
-For a fresh installation, start Docker with Compose and install Node.js 24. If you already use ApplyPilot, follow the [backup and upgrade guide](RELEASES.md) first.
+For a fresh **Docker installation**, start Docker with Compose and install Node.js 24. If you already use ApplyPilot, follow the [backup and upgrade guide](RELEASES.md) first.
 
 ```sh
 git clone https://github.com/KalaHarshal/applypilot.git
@@ -91,7 +99,7 @@ npm --prefix apps/web run build
 node --test tests/extension.mjs tests/password.mjs
 ```
 
-The [CI workflow](.github/workflows/checks.yml) also exercises the API and database. For the portfolio version, run `npm --prefix apps/web run build:demo`. The [Vercel configuration](vercel.json) uses this build and serves `apps/web/dist` without workspace credentials.
+The [CI workflow](.github/workflows/checks.yml) also exercises the API and database. For the hosted version, run `npm --prefix apps/web run build:workspace`. The [Vercel configuration](vercel.json) uses this build and serves `apps/web/dist` without workspace credentials.
 
 </details>
 

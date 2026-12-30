@@ -4,12 +4,14 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     {
-      name: "portfolio-entry",
+      name: "workspace-entry",
       transformIndexHtml: {
         order: "pre",
         handler(html) {
-          return mode === "portfolio"
-            ? html.replace("/src/main.tsx", "/src/portfolio.tsx")
+          return mode === "workspace"
+            ? html
+                .replace("/src/main.tsx", "/src/public/main.tsx")
+                .replace(/<script>[\s\S]*?<\/script>/, "")
             : html;
         },
       },

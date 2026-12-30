@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 export type Evidence = {
   repo: string;
   sha: string;
@@ -89,8 +88,6 @@ export function parseSkills(raw: string) {
     .filter(Boolean);
 }
 export async function api<T>(path: string, body?: unknown): Promise<T> {
-  if (import.meta.env.MODE === "portfolio")
-    return (await import("./sample")).request(path, body) as T;
   const response = await fetch(
     "/api/v1/" + path,
     body
